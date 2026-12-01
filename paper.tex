@@ -130,6 +130,14 @@
 \affiliation{Department of Astrophysical Sciences, Princeton University, Princeton, NJ 08544, USA}
 \email{dan.s.taranu@gmail.com}  
 
+\author{Alex Drlica-Wagner}
+\affiliation{Kavli Institute for Cosmological Physics, University of Chicago, Chicago, IL 60637, USA}
+\email{kadrlica@fnal.gov}  
+
+\author{Aashay Pai}
+\affiliation{Kavli Institute for Cosmological Physics, University of Chicago, Chicago, IL 60637, USA}
+\email{pai@uchicago.edu}
+
 \author{Robert H. Lupton}
 \affiliation{Department of Astrophysical Sciences, Princeton University, Princeton, NJ 08544, USA}
 \email{rhl@astro.princeton.edu} 
@@ -221,7 +229,7 @@ from LSST-DA Institutional Members.
                 astropy \citep{astropy-1, astropy-2}, astroML \citep{2012cidu.conf...47V}, Jupyter \citep{jupyter}, Python \citep{python}.}
               
 \input{appendix}
-\input{appendix_v12_fitting}
+%\input{appendix_v12_fitting}
 
 
 
@@ -375,6 +383,47 @@ to try to rerun with the sigma_c(m) = k * sigma_ph(m) ansatz and see how it does
 I will finish the text today (assuming it will all work) and send message to slack
 after I git push. 
 
+
+
+
+
+
+
+
+
+
+REMOVED SECTION 3.8 and FIGURE 18 UNTIL WE UNDERSTAND WHY
+D_griz is not better than D_r 
+
+\subsection{The Performance of the $D$ Metric-based Classification} 
+
+\begin{figure*}[!tb]
+  \centering
+  \includegraphics[width=0.9\textwidth,height=0.78\textheight,keepaspectratio]{COSMOS1deg_Type_Fig18.pdf}
+  \caption{The performance of multi-band $D$ classificators for stellar subsamples in different
+    magnitude bins, as marked. 
+    Empirical contamination--completeness curves based
+    on objects with HST classification labels are shown for $D_r$ and $D_{griz}$. All curves within a panel use the same cleaned HST reference sample with valid $D$ in all required bands.
+    Diamonds and squares mark approximately 20\% and 50\% stellar completeness on the $griz$ curves;
+    circles mark $D_{griz}=3$ threshold.
+    Objects that are beyond the plotting window in Fig.~\ref{fig:D-observed-distributions} remain in the
+    completeness and contamination denominators. Note that morphological
+    information from additional bands improves performance.}
+  \label{fig:multiband_performance}
+\end{figure*}
+
+% $24\leq r<24.5$ (left) and $24.5\leq r<25$ (right).
+
+Here we again use HST labels to evaluate completeness and contamination for the stellar multi-band $D$-selected
+samples and compare them to the single-band performance. As before, we focus on the ``transition'' magnitude
+range, $23\leq r<26$, with six 0.5 mag wide magnitude bins.
+ 
+Figure~\ref{fig:multiband_performance} compares the empirical performance of
+\(D_r\) and \(D_{\mathrm{griz}}\) on the same HST reference sample over a range of
+thresholds. For \(24.5\leq r<25\), contamination at 40\% stellar completeness
+falls from 49.3\% with \(D_r\) to 41.8\% with \(D_{\mathrm{griz}}\). At 20\%
+completeness, it falls from 45.4\% to 25.4\%. In practice, detailed optimization of the tradeoff between sample completeness and
+contamination depends on science case. 
 
 
 

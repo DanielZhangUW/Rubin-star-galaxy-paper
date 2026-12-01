@@ -41,16 +41,15 @@ method of SIL2020.
 
 In each band, we model the distribution of sources in the two-dimensional space defined by $\Delta m
 = m_{\mathrm{PSF}} - m_{\mathrm{Sersic}}$ and magnitude $m_{\mathrm{Sersic}}$ as a two-component
-mixture model. We use HST reference stars and galaxies across full COSMOS to fit the two
-profiles to Rubin measurements in Steps~1 and~2. In the \(1^\circ\times1^\circ\) field,
-we hold these profiles fixed and fit only the stellar fraction \(\omega_U(m)\) from
-unlabeled Rubin measurements. HST labels also provide the measured completeness and
-contamination for comparison with the predictions. Once the best-fit model is available, sample contamination and completeness can be readily
+mixture model. We first use HST-classified reference stars and galaxies, together with their Rubin measurements,
+to guide our choice of general analytic functions for describing the two profiles. In the
+second step, we fit the free parameters describing these functions as functions of magnitude, along with their relative
+normalization, using the unlabeled Rubin dataset.  HST labels also provide the measured completeness and
+contamination for comparison with the model predictions. Once the best-fit model is available, sample contamination and completeness can be readily
 computed, and their variation with magnitude can be controlled by tuning the sample selection
 criteria (see \S\ref{sec:userCC}). Our results can be extended to fields closer to the Galactic
 plane. However, the contamination levels for stellar samples discussed here for the high-latitude COSMOS field can
 already be interpreted as upper limits for fields closer to the plane.
-
 
 Thanks to the switch from CModel to S\'{e}rsic magnitudes and the probabilistic combination of
 morphological information from multiple ($griz$) bands, the resulting classifier significantly
@@ -69,7 +68,7 @@ Figure~\ref{fig:magdmCCcomparison} for a performance comparison). A more substan
 would be to compute $D_{griz}$ for every object and provide the expected stellar-sample completeness
 and contamination if that value is used as the selection threshold. These parameters
 could also be made available through post-processing as a value-added catalog because they are based
-entirely on cataloged PSF and S\'{e}rsic fluxes.
+entirely on cataloged data (PSF and S\'{e}rsic fluxes).
 
 
 The best-fit $\Delta m$ versus $m$ and $D_{griz}$ models are not universal and should vary with sky
@@ -80,17 +79,24 @@ of galaxies at brighter magnitudes in shallower, lower-S/N data. In addition, st
 dominate the sample closer to the Galactic plane, and the algorithmic steps may need to be
 reoptimized. We leave these considerations for future work.
 
-
 We have also tested star-galaxy separation based on the novel \texttt{griz\_model\_extendedness}
 parameter. Although based on an ad hoc approach, it performs remarkably well (see \S\ref{sec:comparegriz}).
 Its main practical shortcoming is that it is not a calibrated probability that an object is a star or a
 galaxy, and does not allow users to estimate sample completeness and contamination without
-external labels.
+external labels. Nevertheless, Figure~\ref{fig:CCgrizCompareGrizmodel} summarizes its performance
+at high Galactic latitudes. Contamination of stellar samples by galaxies should be lower closer
+to the Galactic plane, as long as images are of similar depth as data analyzed here. 
+
+
+With the advent of Euclid and Roman Space Telescope data, it will be possible to revisit ideas
+presented here in much more detail. In particular, these methodology can be trained on
+Roman's High-Latitude Wide-Area Surveys \citep{Eifler2021RomanRubin, Zasowski2025ROTAC}, which will
+cover about 4,500 sq.deg., and applied to the entire LSST footprint (close to 20,000 sq. deg. across all programs). 
 
 
 Finally, we note that a similar approach to star-galaxy classification, based on modeling $\Delta m$
 versus magnitude distributions, was discussed by \cite{2021PASP..133e4502M}. They estimated the class distributions using
-kernel density estimation (KDE), while we fit parametric profiles to the full COSMOS reference sample. Their Pan-STARRS1 dataset was approximately three magnitudes
-shallower and therefore cannot be directly compared with our results.
+kernel density estimation (KDE), while we fit parametric profiles to the full COSMOS reference sample.
+Their Pan-STARRS1 dataset was approximately three magnitudes shallower and therefore cannot be directly compared with our results.
 
 

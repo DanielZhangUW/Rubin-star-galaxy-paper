@@ -1,20 +1,60 @@
 \clearpage
 \appendix{}
-\leftline{\bf A. Iterative fitting procedure}
 
-We fit each band separately. For each source, $m\equiv m_{\rm S\acute ersic}$ is its S\'ersic magnitude and $x\equiv\Delta m=m_{\rm PSF}-m_{\rm S\acute ersic}$ is the difference between its PSF and S\'ersic magnitudes. At fixed $m$, the observed distribution is a mixture of the stellar profile $U$ and the galaxy profile $R$. The weight $\omega_U(m)$ is the fraction of sources that are stars.
+Here we describe in more detail the steps to model the distribution of sources in the two-dimensional space defined by
+\(\Delta m = m_{\mathrm{PSF}} - m_{\mathrm{Sersic}}\) and magnitude \(m_{\mathrm{Sersic}}\), such as
+illustrated in Figure~\ref{fig:model2d_residuals}. This distribution is modeled as a two-component mixture. 
+We first use HST-classified reference stars and galaxies, together with their Rubin measurements,
+to guide our choice of general analytic functions for describing the two profiles. In the
+second step, we fit a restricted set of free parameters describing these functions as functions of magnitude, along with their relative
+normalization, using the unlabeled Rubin dataset.
+
+For notational simplicity, we define $m\equiv m_{\rm S\acute ersic}$ and $x\equiv\Delta m=m_{\rm  PSF}-m_{\rm S\acute ersic}$.
+At fixed $m$, the observed distribution is a mixture of the stellar (unresolved) profile $U(x\mid m)$ and the
+galaxy (resolved) profile $R(x\mid m)$. The weight $\omega_U(m)$ represents the fraction of sources that are unresolved,
 \begin{equation}
- p(x\mid m)=\omega_U(m)U(x\mid m)+[1-\omega_U(m)]R(x\mid m).
+      p(x\mid m)=\omega_U(m)U(x\mid m)+[1-\omega_U(m)]R(x\mid m).
  \label{eq:templates}
 \end{equation}
 
-\emph{Steps 1 and 2: reference profiles.}
-We use Rubin measurements of HST-classified sources across the full COSMOS footprint. In Step~1 we fit $U$ to stars, and in Step~2 we fit $R$ to galaxies. Each fit maximizes the likelihood of individual measurements with valid photometry and $18\leq m<26$. In $U$, the weight $f$ is the fraction of stars assigned to the shifted lognormal component $U_2$. The other component, $U_1$, is a Johnson $S_U$ density.
+
+
+\vskip 0.2in
+\leftline{\emph{The choice of fitting profiles}}
+ 
+We use Rubin measurements of HST-classified unresolved and resolved objects to guide the selection
+of analytic functions for fitting the observed $U(x\,|\,m)$ and $R(x\,|\,m)$ profiles. Each fit
+maximizes the likelihood of individual measurements with valid photometry and $18\leq m<26$.
+
+There are several requirements for the fitting functions. First, the $U(x\,|\,m)$ distribution must
+have a scale parameter that varies with magnitude, since the distribution broadens toward the faint
+end as the signal-to-noise ratio (S/N) decreases. It must also have a magnitude-dependent location
+parameter, as evident in the bottom left panel of Figure~\ref{fig:magdmcomparison}. The weight
+$\omega_U(m)$ must be described by a smooth function of magnitude that can be extrapolated across
+the last few magnitude bins (approximately 2 magnitudes brighter than the limiting 5$\sigma$ depth),
+where the overwhelming number of galaxies obscures the peak associated with unresolved
+objects. Finally, the $U(x\,|\,m)$ distribution is asymmetric and requires a tail toward positive $x$
+values.
+
+The $R(x\,|\,m)$ distribution is very broad and exhibits strong magnitude dependence: galaxies become
+smaller toward the faint end. The fitting function must therefore account for both the change in the
+distribution's width and its compression toward $x=0$.
+
+We explored several relatively simple functional forms, starting with linear combinations of
+log-normal distributions, but none provided satisfactory fits. One of the more challenging aspects
+is ensuring that $R(x\,|\,m)$ is adequately modeled near $x=0$, since this region directly controls
+the predicted contamination of stellar samples. Ultimately, we achieved satisfactory model behavior
+at the cost of increased model complexity.
+
+In case of both $U$ and $R$, we choose a linear combination of two functions. For unresolved
+component
 \begin{equation}
- U=(1-f)U_1+fU_2,\qquad z=(x-\mu_c)/\sigma_c .
+                        U(z)=(1-f)U_1(z) + fU_2(x),\qquad z=(x-\mu_c)/\sigma_c,
  \label{eq:mixpdf2}
 \end{equation}
-Writing $\phi$ and $\Phi$ for the standard normal density and cumulative distribution, respectively, gives
+where the weight $f$ is the fraction of stars assigned to the shifted log-normal component $U_2$.
+The first component, $U_1$, is a Johnson $S_U$ density \citep{Johnson1949, Hill1976}. 
+Writing $\phi$ and $\Phi$ for the standard normal density and cumulative distribution, respectively,  
 \begin{equation}
  U_1=\frac{\delta\,\phi(\gamma+\delta\,\operatorname{asinh}z)}
  {\sigma_c\sqrt{1+z^2}},\qquad
@@ -22,68 +62,111 @@ Writing $\phi$ and $\Phi$ for the standard normal density and cumulative distrib
  \quad(z>0),
  \label{eq:mixpd4}
 \end{equation}
-with $U_2=0$ for $z\leq0$. The galaxy profile combines two skew-normal densities,
+with $U_2=0$ for $z\leq0$. In addition to location and scale parameters, $\mu_c$ and $\sigma_c$,
+free model parameters include $f$, $\gamma$, $\delta$, $\kappa$ and $h_T$. 
+
+The galaxy profile combines two skew-normal densities \citep{Azzalini1985}, 
 \begin{equation}
  R=(1-v)R_1+vR_2,\qquad R_j=2\phi(y_j)\Phi(\alpha_j y_j)/s_j,
  \quad y_j=(x-\ell_j)/s_j .
  \label{eq:mixpd5}
 \end{equation}
-Each reference template has seven magnitude-dependent quantities, represented in the fit by cubic splines with six coefficients each. For example, the stellar component weight is
+Free parameters include $v$, $l_j$, $s_j$ and $\alpha_j$, with $j=1,2$.
+
+
+\vskip 0.3in
+\leftline{\emph{Initial constraints on the fitting profile shapes}}
+
+In each magnitude bin, both profiles are described by seven free model parameters. Different
+magnitude bins are tied together by representing the magnitude variation of these model parameters
+as a cubic spline. For example, the stellar $U_2$ component weight is described by 
 \begin{equation}
- f(m)=[1+\exp(-s_f(m))]^{-1},
+                               f(m)=[1+\exp(-s_f(m))]^{-1},
  \label{eq:fmag}
 \end{equation}
-where $s_f$ is a fitted spline; $v$ is parameterized in the same way. Figure~\ref{fig:v12-r-profile-overlays} shows the resulting reference profiles.
+where $s_f$ is a fitted spline; $v$ is parameterized in the same way.  The end result of this step
+is a library of profiles for unresolved and resolved components parametrized as a function of
+magnitude, as illustrated in Figure~\ref{fig:v12-r-profile-overlays}. The remaining free model
+parameters that allow for required field-to-field flexibility include the location and scale
+parameters, $\mu_c(m)$ and $\sigma_c(m)$, and the weight $\omega_U(m)$ for unresolved component. 
 
-\emph{Step 3: adaptation to unlabelled Rubin data.}
-We use each field's unlabeled Rubin calibration sample to fit the stellar fraction $\omega_U$, core scale $\sigma_c$, and location $\mu_c$. We fit the one-square-degree COSMOS field and ECDFS separately. Both use the reference functions $\gamma,\delta,h_T,\kappa,f$ and the reference galaxy weight $v$. The galaxy components shift and broaden according to the fitted stellar location and scale.
 
-\emph{Stellar fraction.} We estimate $\omega_U$ in half-magnitude bins at $18\le m<22$, where the stellar peak is easier to distinguish from galaxies. We fit $a$ and $b$ to these bright-bin estimates and evaluate the fitted galaxy-to-star ratio at fainter magnitudes.
+
+\vskip 0.3in
+\leftline{\emph{The fitting of unlabeled Rubin data}}
+
+For the fits to be stable and accurate at the faint end, all three free model parameters,
+$\mu_c(m)$, $\sigma_c(m)$, and $\omega_U(m)$ require carefully chosen functional forms, as follows.
+% The galaxy components shift and broaden according to the fitted stellar location and scale.
+The weight for unresolved component is modeled as
 \begin{equation}
- \frac{1-\omega_U(m)}{\omega_U(m)}=10^{a+b(m-18)} .
+           \frac{1-\omega_U(m)}{\omega_U(m)}=10^{\,a+b\,(m-22)}. 
  \label{eq:wUmag}
 \end{equation}
-\emph{Core scale.} We estimate $\sigma_c$ in half-magnitude bins and screen widths that are unusually high compared with their neighbors. We fit a Sesar function to the retained bright bins. Its value at 22 mag provides the starting width $s_{22}$ for the faint branch.
+This expression implies a linear variation with magnitude for the logarithm of the galaxy-to-star count ratio
+(recall Figure~\ref{fig:star_galaxy_ratio}).  We estimate $\omega_U(m)$ in half-magnitude bins at $18\le m<22$,
+where the stellar peak is easy to distinguish. We use best-fit values of $a$ and $b$ to evaluate
+$\omega_U(m)$ at fainter magnitudes. 
+
+The scale parameter $\sigma_c(m)$ increases with magnitude due to decreasing S/N. Consequently,
+we model its variation using the functional form from eq.~5 in \cite{2019ApJ...873..111I},
 \begin{equation}
- \sigma_c(m)=
- \begin{cases}
- [F^2+A^2\,10^{B_{\rm br}(m-22)}]^{1/2},&m<22,\\
- s_{22}[1-h+h\,10^{B(m-22)}]^{1/2},&m\ge22 .
- \end{cases}
- \label{eq:sesar_sigma}
+           \sigma_c(m) = [k_1+k_2\,10^{0.4m} + k_3\,10^{0.8m}   ]^{1/2}.
+  \label{eq:LSSTeq5}
 \end{equation}
-We cap $s_{22}$ at ten times the median of the last three retained bright-bin widths to limit unstable extrapolation. For each magnitude bin, we compare the observed and predicted fractions of sources below four thresholds in $x$. With $s_{22}$ fixed, these comparisons constrain the growth fraction $h$ and slope $B$ alongside a provisional quadratic for the stellar location.
+Here too we estimate the free coefficients ($k_i$, $i=1, 2, 3$) using half-magnitude bins at $18\le
+m<22$ and extrapolate the fit to fainter magnitudes.
 
-\emph{Stellar location.} With $\sigma_c$ and $\omega_U$ fixed, we fit the final quadratic $\mu_c(m)$ by minimizing $-N^{-1}\sum_i\ln p(x_i\mid m_i)$ over the calibration sample. Figure~\ref{fig:v12-r-parameter-diagnostics} compares the three fitted curves with independent estimates in magnitude bins.
+With $\sigma_c(m)$ and $\omega_U(m)$ determined, we fit the final quadratic form for $\mu_c(m)$
+using maximum likelihood method. We minimize function
+\begin{equation}
+           \mathcal{L} = - {1 \over N} \sum_{i=1}^{N} {\rm ln} (p_i),
+\end{equation}
+where $p_i =  f(x_i, m_i)$ and $x_i$ and $m_i$ are data for $N$
+objects. Figure~\ref{fig:v12-r-parameter-diagnostics}
+compares the three best-fit curves with independent estimates in each magnitude bin.
 
-\begin{samepage}
-\emph{Four-band distance.}
-In each band, we group sources by their S\'ersic magnitude and weight each source by its probability of being a star, $\omega_U U/p$. In each bin, we find the peak of the weighted $x$ distribution. We then move left from the peak until the interval contains 68.27\% of the stellar weight on that side. We screen unusually high widths on a log scale and fit one Sesar function across the remaining bins. The fitted width $\sigma_{U,j}$ puts the offset from $\mu_{c,j}$ on a common scale before we combine the four bands.
+
+
+\vskip 0.2in
+\leftline{\emph{The four-band $D_{griz}$ distance}}
+The four-band $D_{griz}$ distance metric is defined as
 \[
- D_{\rm griz}^2=\sum_{j=g,r,i,z}
- \left[\frac{\Delta m_j-\mu_{c,j}(m_j)}{\sigma_{U,j}(m_j)}\right]^2 .
+ D_{\rm griz}^2=\sum_{j=g,r,i,z} \left[\frac{\Delta m_j-\mu_{c,j}(m_j)}{\sigma_{U,j}(m_j)}\right]^2 .
 \]
-We use the full COSMOS reference sample to build separate stellar and galaxy profiles in $D_{\rm griz}$. In each target field, we fit eight coefficients jointly using the unlabeled Rubin distances. Three describe the quadratic stellar location and two describe the stellar fraction. The other three adjust the stellar core scale, the scale of the first galaxy component, and the galaxy mixture weight. We use reference labels from the target evaluation samples only to check the final results.
-\end{samepage}
+The location parameter $\mu_{c,j}$ is the same $\mu_c$ parameter introduced in eq.~\ref{eq:mixpdf2}. 
+Instead of directly adopting the best-fit scale parameter $\sigma_c$ for $\sigma_{U,j}$, we use
+a more robust version insensitive to the $x>0$ tail behavior. In each bin, we first find the peak of the
+weighted $x$ distribution and then move left from the peak until the interval contains 34.1\% of the
+cumulative weight. Doubling this offset gives a robust estimate of the standard deviation in each
+bin, whose magnitude variation is then modeled analogously to $\sigma_c(m)$ above.
+
+The rest of the fitting proceeds analogously to fitting $x$ distributions. 
+Using HST-labeled subsamples, we first build stellar and galaxy profiles for $D_{\rm griz}$
+and the fit the location and scale parameters, and mixture weight.
+
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth,keepaspectratio]{01_UR_profiles_by_magnitude.pdf}
   \caption{Stellar \(U(x\mid m)\) (left) and galaxy \(R(x\mid m)\) (right)
     probability densities, with \(x=\Delta m_r\) and \(m=r_{\mathrm{S\acute{e}rsic}}\).
-    Steps~1 and~2 fit these smooth profiles to Rubin measurements of
-    HST reference stars and galaxies, respectively, over the full COSMOS
-    footprint. Color and line style identify the magnitude interval.
+    These smooth profiles represent a library of adopted functions that are fit as a two-component
+    mixture model to Rubin measurements. Color and line style identify the magnitude interval.
     Each curve evaluates the corresponding fitted profile at the midpoint
-    of that interval and integrates to one over its full support. The displayed bins start at 20 mag. The curves precede the local Step~3 fit and multiplication by
-    the stellar and galaxy fractions, \(\omega_U(m)\) and \(1-\omega_U(m)\).}
+    of that interval and integrates to one over its full support.}
   \label{fig:v12-r-profile-overlays}
 \end{figure}
 
 \begin{figure*}[!tp]
   \centering
   \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{02_parameters_by_magnitude.pdf}
-  \caption{Stellar location $\mu_c$, core scale $\sigma_c$, and stellar fraction $\omega_U$ as functions of Rubin $r$-band S\'{e}rsic magnitude in COSMOS (left) and ECDFS (right). Blue curves show the final Step~3 model fitted using each field's unlabeled Rubin calibration sample. Open squares show independent mixture-model fits in half-magnitude bins of the same sample. Purple circles give the measured stellar fraction among classified reference matches in each half-magnitude bin of the held-out Rubin sample, using HST in the one-square-degree COSMOS field and Euclid DR1 in ECDFS.}
+  \caption{The location parameter $\mu_c$, core scale $\sigma_c$, and the weight of  unresolved
+    component $\omega_U$,  as functions of Rubin $r$-band S\'{e}rsic magnitude in the COSMOS (left)
+    and ECDFS (right) fields. The blue curves are the best fits to each field's unlabeled Rubin
+    sample, using functions discussed in text. Open squares show independent fits in half-magnitude
+    bins for the same sample. For comparison, solid purple circles give the measured unresolved
+    fraction using HST labels for the COSMOS field and Euclid Data Release 1 labels in the ECDFS field.}
   \label{fig:v12-r-parameter-diagnostics}
 \end{figure*}
 
