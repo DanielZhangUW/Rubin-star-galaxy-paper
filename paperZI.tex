@@ -1,0 +1,319 @@
+\documentclass[linenumbers,amsmath,trackchanges]{aastex702}
+%%
+%% \documentclass[argument1,argument2,argument3,...]{aastex7}
+%%      Six of the arguments are typestting options. They are:
+%%  twocolumn   : two text columns, 10 point font, single spaced article.
+%%                This is the most compact and represent the final published
+%%                derived PDF copy of the accepted manuscript from the publisher
+%%  default     : one text column, 10 point font, single spaced (default).
+%%  manuscript  : one text column, 12 point font, double spaced article.
+%%  preprint    : one text column, 12 point font, single spaced article.  
+%%  preprint2   : two text columns, 12 point font, single spaced article.
+%%  modern      : a stylish, single text column, 12 point font, article with
+%% 		  wider left and right margins. This uses the Daniel
+%% 		  Foreman-Mackey and David Hogg design.
+%% Note that you can submit to the AAS Journals in any of these 6 styles.
+%%
+%% There are other optional arguments one can invoke to allow other stylistic
+%% actions. The available options are:
+%%   linenumbers  : turn on linenumbering. Note this is mandatory for AAS
+%%                  Journal submissions and revisions.
+%%   trackchanges : Shows added text in bold.
+%%   longauthor   : Do not use the more compressed footnote style (default) for 
+%%                  the author/collaboration/affiliations. Instead print all
+%%                  affiliation information after each name. Creates a much 
+%%                  longer author list but may be desirable for short 
+%%                  author papers.
+%% twocolappendix : make 2 column appendix.
+%%   anonymous    : Do not show the authors, affiliations, acknowledgments,
+%%                  and author contributions for dual anonymous review.
+%%  resetfootnote : Reset footnotes to 1 in the body of the manuscript.
+%%                  Useful when there are a lot of authors and affiliations
+%%		    in the front matter.
+%% Since v6, AASTeX has included \hyperref support. While we have built in 
+%% specific %% defaults into the classfile you can manually override them 
+%% with the \hypersetup command. For example,
+%% \hypersetup{linkcolor=red,citecolor=green,filecolor=cyan,urlcolor=magenta}
+%% will change the color of the internal links to red, the links to the
+%% bibliography to green, the file links to cyan, and the external links to
+%% magenta. Additional information on \hyperref options can be found here:
+%% https://www.tug.org/applications/hyperref/manual.html#x1-40003
+
+
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath}
+ 
+\graphicspath{{figures/}}
+
+
+%% If you want to create your own macros, you can do so
+%% using \newcommand. Your macros should appear before
+%% the \begin{document} command.
+%%
+\newcommand{\vdag}{(v)^\dagger}
+\newcommand\aastex{AAS\TeX}
+\newcommand\latex{La\TeX}
+
+\newcommand{\dm}{\mathrm{\Delta m}}
+\newcommand{\ps}{p_{\rm S}}
+\newcommand{\funr}{f_{\rm unr}}
+\newcommand{\fres}{f_{\rm res}}
+\newcommand{\gunr}{g_{\rm unr}}
+\newcommand{\gres}{g_{\rm res}}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% The following section outlines numerous optional output that
+%% can be displayed in the front matter or as running meta-data.
+%%
+%% Running header information. A short title on odd pages and 
+%% short author list on even pages. Note that this
+%% information may be modified in production.
+%%\shorttitle{AASTeX v7.0.2 Sample article}
+%%\shortauthors{The Terra Mater collaboration}
+%%
+%% Include dates for submitted, revised, and accepted.
+%%\received{February 1, 2025}
+%%\revised{March 1, 2025}
+%%\accepted{\today}
+%%
+%% Indicate AAS Journal the manuscript was submitted to.
+%%\submitjournal{PSJ}
+%% Note that this command adds "Submitted to " the argument.
+%%
+%% You can add a light gray and diagonal water-mark to the first page 
+%% with this command:
+% \watermark{DRAFT}
+ 
+\begin{document}  
+ 
+\title{New and Improved Probabilistic Star-Galaxy Separation Method for Rubin LSST Catalogs}
+ 
+\correspondingauthor{{\v Z}eljko Ivezi{\'c}}
+
+\author[0009-0004-0944-9098]{Jinshuo Zhang} 
+\affiliation{Department of Astronomy, University of Washington, Box 351580, Seattle, WA 98195, USA}
+\email{jinshuoz@uw.edu} 
+
+\author[0000-0001-5250-2633, gname=\v{Z}eljko, sname=Ivezi\'{c}]{\v{Z}eljko Ivezi\'{c}}
+\affiliation{Department of Astronomy, University of Washington, Box 351580, Seattle, WA 98195, USA}
+\email[show]{ivezic@uw.edu}
+
+\author{Nirav Nemali}
+\affiliation{Department of Astronomy, University of Washington, Box 351580, Seattle, WA 98195, USA}
+\email{niravn6@uw.edu}
+
+\author{Karlo Mrakov\v{c}i\'{c}}
+\affiliation{Faculty of Physics, University of Rijeka, Radmile Matej\v{c}i\'{c} 2, 51000 Rijeka, Croatia}
+\email{karlo.mrakovcic@phy.uniri.hr}
+
+\author{Colin T. Slater}
+\affiliation{Department of Astronomy, University of Washington, Box 351580, Seattle, WA 98195, USA}
+\email{ctslater@uw.edu} 
+
+\author{Dan Taranu}
+\affiliation{Department of Astrophysical Sciences, Princeton University, Princeton, NJ 08544, USA}
+\email{dan.s.taranu@gmail.com}  
+
+\author{Robert H. Lupton}
+\affiliation{Department of Astrophysical Sciences, Princeton University, Princeton, NJ 08544, USA}
+\email{rhl@astro.princeton.edu} 
+
+\author{Yumi Choi}
+\affiliation{NSF-DOE Vera C. Rubin Observatory / NSF NOIRLab, 950 N. Cherry Ave., Tucson, AZ 85719, USA}
+\email{ccamzzichyuk@gmail.com}
+
+\author{Rubin Builders coauthors}
+\affiliation{Rubin Observatory} 
+\email{verarubin@noirlab.edu} 
+
+
+
+\begin{abstract}
+The morphological classification of resolved and unresolved sources, commonly referred to as ``star-galaxy
+separation'', is a fundamental step in the analysis of wide-field imaging surveys such as Rubin Observatory's
+Legacy Survey of Space and Time (LSST). Star-galaxy separation becomes increasingly challenging at
+the faint magnitudes probed by LSST because galaxy counts rise rapidly with magnitude while their angular sizes become
+progressively smaller. LSST photometric catalogs provide several classifiers, including a per-band binary classifier
+\texttt{extendedness} based on the threshold difference between PSF, \(m_{\mathrm{PSF}}\), and CModel,
+\(m_{\mathrm{CModel}}\), magnitudes that was pioneered by SDSS, and a novel method \texttt{griz\_model\_extendedness}
+that uses best-fit Sersic model parameters and also corrects for noise and size effects.
+All provided classifiers suffer from several theoretical and practical shortcomings. 
+In this work, we implement the Bayesian star-galaxy classification method of Slater, Ivezi\'{c} \& Lupton (2020, SIL2020),
+which overcomes these shortcomings. 
+In each band, we model the distribution of sources in the two-dimensional space defined by
+\(\Delta m = m_{\mathrm{PSF}} - m_{\mathrm{Sersic}}\) and magnitude \(m_{\mathrm{Sersic}}\).
+Importantly, CModel magnitudes are replaced by S\'{e}rsic magnitudes because {\it the latter result in superior
+performance}.  At a fixed magnitude, the distribution is modeled as a mixture of unresolved and resolved
+components which automatically accounts for the varying star-to-galaxy number ratio and
+allows us to compute the posterior probability that a source is resolved, as well as sample
+completeness and contamination for arbitrary selection thresholds. This approach also allows for
+a statistically sound combination of morphological information from multiple bands. 
+We apply this method to the Rubin Data Preview 2 object catalog and validate the resulting classifications using external HST
+labels in the COSMOS field with $5\sigma$ detection limit for point sources in the $r$ band of 26.4.
+Using these labels as the ground truth, we quantitatively compare the performance of the Bayesian
+classifier with that of the default Rubin \texttt{extendedness}
+parameter and find that the former consistently outperforms the latter, with the improvement
+increasing as additional bands are incorporated.  Approximately, the Bayesian classifier
+achieves the same classification performance for stellar subsamples at SNR limits {\it more than a 
+magnitude fainter} than the CModel-based \texttt{extendedness} classifier, and approaches idealized statistical limit
+discussed by SIL2020. In addition, it allows users to control sample completeness and/or
+contamination as a function of magnitude. Depending on scientific applications, this morphological classification can be
+further improved by incorporating complementary color-based classifiers. 
+\end{abstract}
+
+%% Keywords should appear after the \end{abstract} command. 
+%% The AAS Journals now uses Unified Astronomy Thesaurus (UAT) concepts:
+%% https://astrothesaurus.org
+%% You will be asked to selected these concepts during the submission process
+%% but this old "keyword" functionality is maintained in case authors want
+%% to include these concepts in their preprints.
+\keywords{\uat{Galaxies}{573} --- \uat{Cosmology}{343}  --- \uat{Stellar astronomy}{1583} --- \uat{Solar physics}{1476}}
+
+\date{\today}
+
+\input{introduction}
+\input{datasets}
+
+\input{methodology}
+
+\input{discussion}
+
+\input{appendix}
+
+\bibliography{paper}{}
+\bibliographystyle{aasjournalv7.1}
+\end{document}
+
+COMPILE WITH:
+> latexmk -pdf paper.tex
+
+ 
+%\input{methodZI}
+%\input{methodBayes}
+%\input{performance}
+
+ 
+
+TRACTS vs. PATCHES
+LA
+In the Rubin Science Pipelines, tracts and patches are the two levels of spatial subdivision used
+for coadds and object catalogs. They are designed to make processing and storage scalable
+while preserving continuity across the sky. A tract is a relatively large region of the sky,
+approximately 1.75$^\deg$ x 1.75$^\deg$ (the exact size depends on the sky map projection).
+that is processed as a unit. Tracts overlap slightly with neighboring tracts to avoid edge effects.
+Each tract has a unique integer tract ID (e.g., 9813). Tracts are defined by a sky map
+(e.g., the RingsSkyMap used for DP1 and DP2).  
+
+Each tract is subdivided into a regular grid of patches, indexed by two integers, with each tract
+in DP1/DP2 containing 9 × 9 = 81 patches. The patch size is about 12 arcmin by 12 arcmin
+(approximately, one CCD). Patches overlap slightly with neighboring patches. A patch is the basic
+processing unit for many pipeline tasks, such as source detection, measurement, and deblending.
+This two-level hierarchy offers several advantages.
+tracts keep astrometric and photometric calibration consistent over a large area,
+define a convenient unit for coadds and catalogs, and simplify distributed processing.
+Patches allow parallel processing on many CPUs, keep memory requirements manageable,
+and localize expensive tasks such as deblending.
+
+
+
+WE MAY NEED IT FOR LATER (Daniel added it, ZI removed it as it was redundant with Introduction:
+
+The principal per-band morphology statistic used throughout this analysis is
+\begin{equation*}
+    \Delta m_b \equiv  m_{{\rm PSF},b}-m_{{\rm CModel},b}.
+\end{equation*}
+where $b$ denotes a photometric band.  For an unresolved source, the PSF and CModel measurements agree within
+their uncertainties and $\Delta m_b\simeq0$, whereas a resolved source generally has
+$\Delta m_b>0$ because the PSF-weighted flux does not capture all of its extended light.
+
+
+DP2 info:
+https://dp2.lsst.io/
+
+
+ZI notes:
+- we need to look at the CMDs representing confusion matrix, as we add more bands
+- we need to try Random Forest using HST labels as training set and compare ROC curves with extendeness;
+       then also add colors as compare (recycle ZI code for RF that exists somewhere)
+- test r_sizeExtendedness, r_model extendedness, griz model extendedness (see Pai et al. 2026)
+- when comparing r, gri and ugrizy, the sample must be fixed
+- r_extendedness must be be on r-only ROC curve by definition
+
+  
+      
+
+OLD pre-SERSIC Abstract:
+
+The morphological classification of resolved and unresolved sources, commonly referred to as ``star-galaxy
+separation'', is a fundamental step in the analysis of wide-field imaging surveys such as Rubin Observatory's
+Legacy Survey of Space and Time (LSST). Star-galaxy separation becomes increasingly challenging at
+the faint magnitudes probed by LSST because galaxy counts rise rapidly with magnitude while their angular sizes become
+progressively smaller. LSST photometric catalogs provide a binary classifier \texttt{extendedness} in each band, based on the
+threshold difference between PSF, \(m_{\mathrm{PSF}}\), and CModel, \(m_{\mathrm{CModel}}\),
+magnitudes.  While this parameter provides a useful baseline for morphological classification, its binary nature
+prevents the optimal combination of information from multiple bands, as well as from other
+classification methods (e.g., those based on colors or external datasets). In this work, we implement
+the Bayesian star-galaxy classification method of Slater, Ivezi\'{c} \& Lupton (2020, SIL2020), which overcomes these shortcomings.
+In each band, we model the distribution of sources in the two-dimensional space defined by
+\(\Delta m = m_{\mathrm{PSF}} - m_{\mathrm{CModel}}\) and magnitude \(m_{\mathrm{CModel}}\).
+At a fixed magnitude, the distribution is modeled as a mixture of unresolved and resolved
+components which automatically accounts for the varying star-to-galaxy number ratio and
+allows us to compute the posterior probability that a source is resolved. 
+We apply this method to the Rubin Data Preview 2 object catalog and validate the resulting classifications using external HST
+labels in the COSMOS field with $5\sigma$ detection limit for point sources in the $r$ band of 26.4.
+Using these labels as the ground truth, we quantitatively compare the performance of the Bayesian classifier with that of the default Rubin \texttt{extendedness}
+parameter and find that the former consistently outperforms the latter, with the improvement
+increasing as additional bands are incorporated.  Approximately, the Bayesian classifier
+achieves the same classification performance for stellar subsamples at a magnitude limit about half a 
+magnitude fainter than the \texttt{extendedness} classifer, and approaches idealized statistical limit
+discussed by SIL2020. Depending on scientific applications, this morphological classification can be
+further improved by incorporating complementary color-based classifiers. For example, the contamination of
+morphologically-selected faint blue stars with $24\leq r<24.5$ and $g-r>0.3$ can be decreased from 45\% to 25\% when
+the $g-r$ cut is explicitly added as selection criterion. This contamination level can be further
+decreased if a lower completeness level can be afforded in a particular science program.
+
+
+
+
+
+I agree that the new fits look awesome!! In particular, the R fits look reasonable around the
+x=0 region. Nevertheless, it would be good to produce and inspect plots with xmax=0.3
+instead of 1.5. A few more comments:
+
+- there is a lot of noise for red points in the first two figures. I think it's likely because
+the mag bin width is only 0.1 mag and the counts of objects are low. Would it be easy
+to rerun the first two pages (you don't need to change the blue (purple) lines) with mag bin
+widths of 0.25 mag and 0.5 mag? Hopefully the new red dots would align with accepted blue
+lines.
+
+- on page 5, the first four panels: what are those weird narrow local maxima? 
+ 
+Yes, ready for step 3! You deserve a long night of sleep! Well done!! 
+
+P.S.
+Eventually (not a blocker for completing the paper), it would be good to try to redo fits
+with ``simplified'' blue lines:
+1) U component
+- gamma = -2
+- delta = +1
+- h = 1/2
+- rho = 3; what is rho? and k is missing, is rho=k? 
+- f: a smoother decreasing function without the second peak at mag ~ 24  
+           something like f(mag) = 0.1 + exp[-(mag-18)]
+It would be great if this simplified fit works... 
+           
+Even a more drastic (but plausible) proposal: eta(z) = -2 + z   (instead of eta = -2 + asinh(z)) 
+
+2) R component
+- mu2 = +1.0
+- sigma2 = 1/2
+- alpha2 = 5.0
+- v = 0.02 (or even 0.0)
+
+ 
+

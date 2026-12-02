@@ -1,0 +1,551 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{float}
+
+\title{Comparing $D$ and $M$ for Stellar--Galaxy Separation\\Analytical Expectations and Monte Carlo Results}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Simulation setup}
+All simulations use $N_{\rm obj}=100{,}000$ objects per population and a fixed random seed of 42. We compare two galaxy model-flux means, 1.015 and 1.005, and consider two or four independent flux sets. All displayed contamination--completeness plots use only the individual $D$ and $M$ threshold selections.
+
+
+Consider two populations, stars and galaxies, each containing $N_{\rm obj}$
+objects. For every object, two independent sets of PSF and model fluxes,
+labelled $a$ and $b$, are generated. The assumed distributions are
+\begin{align}
+F_{{\rm PSF},a},F_{{\rm PSF},b}
+    &\sim \mathcal{N}(1.000,\,0.010^2),\\
+F_{{\rm model},a},F_{{\rm model},b}
+    &\sim
+    \begin{cases}
+    \mathcal{N}(1.000,\,0.010^2), & \text{stars},\\
+    \mathcal{N}(\mu_{\rm gal},\,0.010^2), & \text{galaxies},
+    \end{cases}
+\end{align}
+All draws are assumed independent, including distinct sets $a$, $b$, $c$, and $d$ where applicable. For the initial analytical derivation, $\mu_{\rm gal}=1.015$ and only sets $a$ and $b$ are used; we later compare this with $\mu_{\rm gal}=1.005$ and with four sets.
+The two statistics considered below are
+\begin{align}
+d_a &=-2.5\log_{10}
+       \left(\frac{F_{{\rm PSF},a}}{F_{{\rm model},a}}\right),\\
+d_b &=-2.5\log_{10}
+       \left(\frac{F_{{\rm PSF},b}}{F_{{\rm model},b}}\right),\\
+D &= \sqrt{d_a^2+d_b^2},
+\label{eq:Ddef}\\
+M &=-2.5\log_{10}
+       \left(
+       \frac{F_{{\rm PSF},a}+F_{{\rm PSF},b}}
+            {F_{{\rm model},a}+F_{{\rm model},b}}
+       \right).
+\label{eq:Mdef}
+\end{align}
+The logarithmic quantities are expressed in magnitudes.
+
+\section{Approximate distribution of a single-band difference}
+
+It is useful to begin with one of the two measurements. Write
+\[
+k=\frac{2.5}{\ln 10}\simeq 1.085736.
+\]
+For fluxes close to unity, a first-order expansion of the logarithm gives
+\begin{equation}
+-2.5\log_{10}\left(\frac{F_{\rm PSF}}{F_{\rm model}}\right)
+\simeq
+-k\left[
+(F_{\rm PSF}-1)-(F_{\rm model}-1)
+\right].
+\label{eq:linear}
+\end{equation}
+Thus, if the PSF and model flux errors are independent and small, the
+magnitude difference is approximately Gaussian. Its mean is approximately
+\begin{equation}
+\mu_d \simeq
+-2.5\log_{10}\left(\frac{\mu_{\rm PSF}}{\mu_{\rm model}}\right),
+\end{equation}
+and its variance is approximately
+\begin{equation}
+\sigma_d^2 \simeq
+k^2\left[
+\left(\frac{\sigma_{\rm PSF}}{\mu_{\rm PSF}}\right)^2+
+\left(\frac{\sigma_{\rm model}}{\mu_{\rm model}}\right)^2
+\right].
+\label{eq:sigmad}
+\end{equation}
+These expressions use the delta-method approximation; the exact
+logarithm of a ratio of Gaussian random variables is not itself exactly
+Gaussian.
+
+For the stars, both flux means are 1.000, so
+\begin{equation}
+\mu_{d,\star}\simeq 0,\qquad
+\sigma_{d,\star}\simeq
+k\sqrt{2}(0.010)\simeq 0.01536\ {\rm mag}.
+\label{eq:star_d}
+\end{equation}
+For galaxies, the PSF mean is 1.000 and the model mean is 1.015:
+\begin{equation}
+\mu_{d,\rm gal}\simeq
+-2.5\log_{10}\left(\frac{1.000}{1.015}\right)
+\simeq 0.01615\ {\rm mag},
+\end{equation}
+with
+\begin{equation}
+\sigma_{d,\rm gal}\simeq
+k\sqrt{(0.010/1.000)^2+(0.010/1.015)^2}
+\simeq 0.01525\ {\rm mag}.
+\end{equation}
+The individual differences for galaxies are therefore shifted toward
+positive values, while the stellar differences are centered near zero.
+
+\section{Expected distribution of $D$}
+
+The statistic $D$ is the radial distance of the point $(d_a,d_b)$ from
+the origin:
+\[
+D=\sqrt{d_a^2+d_b^2}.
+\]
+It is nonnegative and discards the signs of the two individual
+differences.
+
+\subsection{Stars: a Rayleigh distribution}
+
+For stars, the approximations above give two independent Gaussian
+variables with zero mean and the same standard deviation:
+\[
+d_a,d_b\ \overset{\rm approx}{\sim}\ \mathcal{N}(0,\sigma_d^2).
+\]
+The radial distance of two independent zero-mean Gaussian variables
+with equal variance follows a Rayleigh distribution:
+\begin{equation}
+p(D\mid\star)=
+\frac{D}{\sigma_d^2}
+\exp\left(-\frac{D^2}{2\sigma_d^2}\right),
+\qquad D\geq 0.
+\label{eq:rayleigh}
+\end{equation}
+Its mean, mode, and standard deviation are
+\begin{align}
+\mathbb{E}[D\mid\star]
+    &=\sigma_d\sqrt{\frac{\pi}{2}},\\
+D_{\rm mode}&=\sigma_d,\\
+\operatorname{Std}(D\mid\star)
+    &=\sigma_d\sqrt{\frac{4-\pi}{2}}.
+\end{align}
+For $\sigma_d\simeq 0.01536$ mag, the expected mean is approximately
+$0.01925$ mag. In particular, the stellar distribution of $D$ is not
+centered at zero, even though each of $d_a$ and $d_b$ is centered at zero.
+Taking a quadrature sum creates a positive noise floor.
+
+\subsection{Galaxies: a noncentral chi (Rice) distribution}
+
+For galaxies, both components are approximately Gaussian with a
+nonzero common mean:
+\[
+d_a,d_b\ \overset{\rm approx}{\sim}\
+\mathcal{N}(\mu_{d,\rm gal},\sigma_{d,\rm gal}^2).
+\]
+The radial distance of this two-dimensional Gaussian vector follows a
+Rice distribution (equivalently, a noncentral chi distribution with
+two degrees of freedom):
+\begin{equation}
+p(D\mid{\rm gal}) =
+\frac{D}{\sigma_{d,\rm gal}^2}
+\exp\left[
+-\frac{D^2+\nu^2}{2\sigma_{d,\rm gal}^2}
+\right]
+I_0\left(
+\frac{D\nu}{\sigma_{d,\rm gal}^2}
+\right),
+\qquad D\geq 0,
+\label{eq:rice}
+\end{equation}
+where
+\[
+\nu=\sqrt{2}\,\mu_{d,\rm gal}
+\]
+and $I_0$ is the modified Bessel function of the first kind, order zero.
+The nonzero displacement of the two-dimensional Gaussian distribution
+moves the $D$ distribution toward larger values and changes its shape.
+
+\subsection{Why $D$ is not maximally discriminating}
+
+The operation $D=\sqrt{d_a^2+d_b^2}$ removes the sign of each difference.
+For example, the pairs $(d_a,d_b)=(+0.02,+0.02)$ and
+$(-0.02,-0.02)$ have exactly the same $D$, although their physical
+interpretation can be different.
+
+For stars, random measurement fluctuations in either direction produce
+positive $D$. Thus stars have a nonzero, relatively broad distribution
+even when their expected PSF and model fluxes agree. The galaxy offset
+does increase typical $D$, but it does so on top of this positive
+noise-driven distribution. The two $D$ distributions consequently
+overlap substantially.
+
+\section{Expected distribution of $M$}
+
+The statistic $M$ is calculated after adding the two fluxes:
+\[
+M=-2.5\log_{10}
+\left(
+\frac{F_{{\rm PSF},a}+F_{{\rm PSF},b}}
+     {F_{{\rm model},a}+F_{{\rm model},b}}
+\right).
+\]
+Unlike $D$, it retains the sign of the net PSF-to-model flux difference.
+
+Define the sums
+\[
+P=F_{{\rm PSF},a}+F_{{\rm PSF},b},\qquad
+Q=F_{{\rm model},a}+F_{{\rm model},b}.
+\]
+For independent draws, the PSF sum has mean 2.000 and standard deviation
+$\sqrt{2}(0.010)$. The model sum has standard deviation
+$\sqrt{2}(0.010)$, with mean 2.000 for stars and 2.030 for galaxies.
+
+A first-order expansion gives
+\begin{equation}
+M \simeq -2.5\log_{10}\left(\frac{\mu_P}{\mu_Q}\right)
+-k\left[
+\frac{P-\mu_P}{\mu_P}
+-\frac{Q-\mu_Q}{\mu_Q}
+\right].
+\end{equation}
+Consequently,
+\begin{equation}
+\mu_M \simeq
+-2.5\log_{10}\left(\frac{\mu_P}{\mu_Q}\right),
+\label{eq:muM}
+\end{equation}
+and, for independent sums,
+\begin{equation}
+\sigma_M^2 \simeq k^2\left[
+\left(\frac{\sigma_P}{\mu_P}\right)^2+
+\left(\frac{\sigma_Q}{\mu_Q}\right)^2
+\right].
+\label{eq:sigmaM}
+\end{equation}
+
+\subsection{Stars}
+
+For stars, $\mu_P=\mu_Q=2.000$ and
+$\sigma_P=\sigma_Q=\sqrt{2}(0.010)$. Therefore,
+\begin{equation}
+\mu_{M,\star}\simeq 0,
+\qquad
+\sigma_{M,\star}\simeq
+k\sqrt{2\left(\frac{\sqrt{2}\,0.010}{2.000}\right)^2}
+=k(0.010)
+\simeq 0.01086\ {\rm mag}.
+\end{equation}
+Thus the stellar $M$ distribution is approximately Gaussian and centered
+at zero.
+
+\subsection{Galaxies}
+
+For galaxies, $\mu_P=2.000$ and $\mu_Q=2.030$. Hence
+\begin{equation}
+\mu_{M,\rm gal}\simeq
+-2.5\log_{10}\left(\frac{2.000}{2.030}\right)
+\simeq 0.01615\ {\rm mag}.
+\end{equation}
+The approximate standard deviation is
+\begin{equation}
+\sigma_{M,\rm gal}\simeq
+k\sqrt{
+\left(\frac{\sqrt{2}\,0.010}{2.000}\right)^2+
+\left(\frac{\sqrt{2}\,0.010}{2.030}\right)^2
+}
+\simeq 0.01078\ {\rm mag}.
+\end{equation}
+The galaxy distribution is therefore approximately Gaussian, shifted
+toward positive $M$ relative to the stellar distribution.
+
+\section{Why $M$ is more effective in this example}
+
+The difference between the two statistics is not simply that one uses
+two measurements and the other uses one. Both use information from
+sets $a$ and $b$, but they combine it in fundamentally different ways.
+
+\begin{enumerate}
+\item \textbf{$D$ discards the sign.}
+The quadrature sum makes all deviations positive. Even a stellar
+population whose individual differences average to zero has a
+Rayleigh-like $D$ distribution with a positive mean. This creates a
+substantial noise-driven stellar baseline.
+
+\item \textbf{$M$ preserves the coherent signed offset.}
+For stars, the PSF and model fluxes have the same parent distribution,
+so their summed-flux ratio is centered near unity and $M$ is centered
+near zero. For galaxies, the model flux is systematically higher in
+both sets, so the summed ratio is systematically below unity and $M$
+is shifted to positive values. The two-band signal reinforces rather
+than loses its common direction.
+
+\item \textbf{Summing fluxes reduces the relative random error.}
+The sum combines two independent measurements. Its absolute uncertainty
+increases by $\sqrt{2}$, but its mean increases by a factor of two.
+Therefore its fractional uncertainty decreases by $1/\sqrt{2}$ compared
+with a single measurement. This helps keep the width of $M$ relatively
+small while retaining the systematic population offset.
+
+\item \textbf{The resulting populations are more cleanly separated.}
+The approximate means and standard deviations are summarized below.
+The difference in means is about $0.01615$ mag for both statistics,
+but the $D$ distributions are noncentral radial distributions with a
+positive stellar noise floor, whereas the $M$ distributions are
+approximately Gaussian and centered at zero for stars and at
+$0.01615$ mag for galaxies. In this simulation, that produces a much
+more useful separation for a one-sided cut $M<M_{\rm threshold}$.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{Approximate distribution parameters from the delta-method
+calculation. Values are in magnitudes.}
+\begin{tabular}{lrrrr}
+\toprule
+Statistic & Population & Approx.\ mean & Approx.\ standard deviation
+& Approx.\ distribution\\
+\midrule
+$d_a$ or $d_b$ & Stars    & 0.00000 & 0.01536 & Gaussian\\
+$d_a$ or $d_b$ & Galaxies & 0.01615 & 0.01525 & Gaussian\\
+$D$            & Stars    & 0.01925 & 0.01008 & Rayleigh\\
+$D$            & Galaxies & positive, shifted & -- & Rice\\
+$M$            & Stars    & 0.00000 & 0.01086 & Gaussian\\
+$M$            & Galaxies & 0.01615 & 0.01078 & Gaussian\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A useful way to summarize the $M$ separation is the difference in the
+population means divided by a representative width:
+\begin{equation}
+\frac{\mu_{M,\rm gal}-\mu_{M,\star}}
+{\sqrt{(\sigma_{M,\rm gal}^2+\sigma_{M,\star}^2)/2}}
+\simeq 1.49.
+\end{equation}
+This is a separation measure, not a completeness or contamination
+prediction by itself; those depend on the chosen threshold and the
+population priors.
+
+\section{Interpretation and limitations}
+
+The conclusion that $M$ is better applies to the specific simulation
+assumptions: independent measurements in $a$ and $b$, equal PSF-flux
+means for stars and galaxies, and a coherent positive offset in the
+galaxy model flux in both sets. If the offsets had opposite signs in
+the two sets, or if the measurements were strongly correlated, the
+relative performance could change.
+
+The Gaussian approximations are justified here because the flux
+scatter is small compared with the mean flux. Exact simulated
+histograms need not be perfectly Gaussian or Rayleigh, especially in
+their tails. Also, the approximate standard deviation of $D$ for
+galaxies is not listed as a simple closed-form expression; it can be
+computed from the Rice distribution or estimated directly from the
+Monte Carlo sample.
+
+For the stated setup, $M$ is the more effective one-dimensional
+discriminator because it retains the sign and coherently combines the
+systematic PSF/model offset across the two measurements. $D$ instead
+turns random signed fluctuations into a positive radial distance,
+which broadens and shifts the stellar reference distribution.
+
+
+\section{Generalization to $K$ independent flux sets}
+
+For $K$ sets of measurements, define
+\begin{equation}
+D_K=\left(\sum_{j=1}^{K} d_j^2\right)^{1/2},
+\qquad
+d_j=-2.5\log_{10}\left(\frac{F_{{\rm PSF},j}}{F_{{\rm model},j}}\right),
+\end{equation}
+and
+\begin{equation}
+M_K=-2.5\log_{10}\left(
+\frac{\sum_{j=1}^{K}F_{{\rm PSF},j}}
+{\sum_{j=1}^{K}F_{{\rm model},j}}
+\right).
+\end{equation}
+In the small-noise approximation, for stars $D_K/\sigma_d$ follows a
+central chi distribution with $K$ degrees of freedom. For galaxies,
+$D_K/\sigma_d$ approximately follows a noncentral chi distribution with
+$K$ degrees of freedom and noncentrality
+$\lambda=\sqrt{K}\,\mu_d/\sigma_d$, provided the component variances
+are approximately equal.
+
+The mean of $M_K$ remains approximately
+\begin{equation}
+\mu_{M_K}\simeq -2.5\log_{10}
+\left(\frac{\mu_{\rm PSF}}{\mu_{\rm model}}\right),
+\end{equation}
+while its standard deviation scales as
+\begin{equation}
+\sigma_{M_K}\simeq
+\frac{k}{\sqrt{K}}
+\sqrt{
+\left(\frac{\sigma_{\rm PSF}}{\mu_{\rm PSF}}\right)^2+
+\left(\frac{\sigma_{\rm model}}{\mu_{\rm model}}\right)^2
+}.
+\end{equation}
+Thus the coherent mean offset is preserved while the random scatter
+decreases as $K^{-1/2}$.
+
+\section{Monte Carlo comparisons}
+
+Each simulation draws independent PSF fluxes from
+$\mathcal{N}(1.000,0.010^2)$ for both populations, stellar model fluxes
+from $\mathcal{N}(1.000,0.010^2)$, and galaxy model fluxes from
+$\mathcal{N}(\mu_{\rm gal},0.010^2)$.
+
+For a threshold $T$ on a statistic $X\in\{D,M\}$, the selected
+stellar candidates satisfy $X<T$. We define
+\begin{align}
+C_\star(T)&=\frac{N_{\star,\rm selected}(T)}{N_{\star,\rm total}},\\
+f_{\rm gal}(T)&=
+\frac{N_{{\rm gal},\rm selected}(T)}
+{N_{\star,\rm selected}(T)+N_{{\rm gal},\rm selected}(T)}.
+\end{align}
+The contamination is undefined when no objects are selected.
+Equal simulated population sizes correspond to equal class priors;
+real survey contamination depends on the actual star--galaxy ratio.
+
+\subsection{Two sets, galaxy model-flux mean 1.015}
+
+Figure~\ref{fig:dist1015} compares the distributions of $D_2$ and
+$M_2$. The larger model-flux offset produces visibly distinct
+distributions for both statistics, with a substantially clearer
+separation in $M_2$. Figure~\ref{fig:cc1015} compares the resulting
+one-sided threshold selections.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{DM_distributions_N100000.png}
+\caption{Distributions of $D_2$ (left) and $M_2$ (right) for 100,000 stars
+and 100,000 galaxies, with galaxy model-flux mean 1.015.}
+\label{fig:dist1015}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{DM_contamination_completeness_N100000.png}
+\caption{Galaxy contamination versus stellar completeness for the
+$D_2$-only and $M_2$-only threshold selections.}
+\label{fig:cc1015}
+\end{figure}
+
+\subsection{Two sets, galaxy model-flux mean 1.005}
+
+Reducing the galaxy model-flux mean to 1.005 lowers the expected
+single-set magnitude offset to
+\begin{equation}
+\mu_d \simeq -2.5\log_{10}(1/1.005)
+\simeq 0.00542\ {\rm mag}.
+\end{equation}
+The two $D_2$ distributions now overlap almost completely, while
+the signed $M_2$ statistic still reveals a shift between stars
+and galaxies (Figure~\ref{fig:dist1005}). The advantage of $M_2$
+remains evident in the contamination--completeness curves
+(Figure~\ref{fig:cc1005}), although separation is less effective
+than in the 1.015 case.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{DM_distributions_N100000_galaxy_mean_1p005.png}
+\caption{Distributions of $D_2$ and $M_2$ for galaxy model-flux mean 1.005.}
+\label{fig:dist1005}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{DM_contamination_completeness_N100000_galaxy_mean_1p005.png}
+\caption{Contamination versus completeness for the two single-statistic
+cuts when the galaxy model-flux mean is 1.005.}
+\label{fig:cc1005}
+\end{figure}
+
+\subsection{Four sets, galaxy model-flux mean 1.005}
+
+With four independent sets, the definitions become
+\begin{equation}
+D_4=\sqrt{d_a^2+d_b^2+d_c^2+d_d^2},
+\end{equation}
+and
+\begin{equation}
+M_4=-2.5\log_{10}\left(
+\frac{F_{{\rm PSF},a}+F_{{\rm PSF},b}+F_{{\rm PSF},c}+F_{{\rm PSF},d}}
+{F_{{\rm model},a}+F_{{\rm model},b}+F_{{\rm model},c}+F_{{\rm model},d}}
+\right).
+\end{equation}
+Increasing the number of independent flux measurements from two to four
+reduces the scatter of $M$ by approximately a factor of $\sqrt{2}$,
+without reducing the coherent mean offset. Figures~\ref{fig:dist4}
+and~\ref{fig:cc4} show the distributions and classification trade-offs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{DM_distributions_N100000_four_sets_galaxy_mean_1p005.png}
+\caption{Distributions of $D_4$ and $M_4$ for four independent flux sets,
+with galaxy model-flux mean 1.005.}
+\label{fig:dist4}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{DM_contamination_completeness_N100000_four_sets_galaxy_mean_1p005.png}
+\caption{Contamination versus completeness for the $D_4$-only and
+$M_4$-only cuts.}
+\label{fig:cc4}
+\end{figure}
+
+\subsection{Numerical summary}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Monte Carlo means and standard deviations in magnitudes.
+Each population contains 100,000 objects.}
+\begin{tabular}{llrrrr}
+\toprule
+Model mean & Population & $\langle D\rangle$ & $\sigma_D$
+ & $\langle M\rangle$ & $\sigma_M$\\
+\midrule
+1.015, $K=2$ & Stars & 0.01929 & 0.01007 & 0.00002 & 0.01086\\
+1.015, $K=2$ & Galaxies & 0.02863 & 0.01305 & 0.01622 & 0.01076\\
+1.005, $K=2$ & Stars & 0.01929 & 0.01007 & 0.00002 & 0.01086\\
+1.005, $K=2$ & Galaxies & 0.02039 & 0.01061 & 0.00547 & 0.01081\\
+1.005, $K=4$ & Stars & 0.02884 & 0.01047 & -0.00001 & 0.00768\\
+1.005, $K=4$ & Galaxies & 0.03057 & 0.01104 & 0.00541 & 0.00766\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Overall conclusion}
+
+The distinction between $D$ and $M$ becomes particularly important
+when the expected galaxy offset is small relative to measurement noise.
+The statistic $D$ discards the sign of the per-band flux differences,
+so random stellar fluctuations produce a positive baseline and
+the galaxy displacement appears mainly as a small change in the radial
+distribution. In contrast, $M$ preserves the coherent sign of the
+galaxy PSF/model flux difference, keeping the stellar distribution
+centered near zero and the galaxy distribution shifted to positive
+values. Adding independent measurements narrows the $M$ distribution
+while retaining this mean shift.
+
+This advantage is specific to the assumed coherent offsets and
+independent, similarly distributed errors. The results should not be
+interpreted as a universal ranking of the two statistics for all
+possible multiband morphologies or error correlations.
+
+\end{document}

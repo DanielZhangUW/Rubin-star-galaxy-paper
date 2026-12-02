@@ -1,0 +1,86 @@
+
+
+
+Give me latex file with pedagogical paper-like style for the following points we discussed earlier.
+Include equations and suggest figures where needed (you can add sketches and I will replace
+them later with better figures). 
+
+1) the best measured quantity to recognize resolved sources in Rubin images is the
+     difference between psf and model magnitudes, let's call it dm. 
+
+2) when looking at dm distributions in a single band, we model them as two-component
+   mixtures: one for unresolved sources is nearly gauassian and the one for resolved
+   sources can be described by a sum of log-normal distributions. Emphasize that
+   the mixture is highly imbalanced: the resolved component can outnumber the unresolved
+   component by a factor of 30 to 1.
+
+3) once the mixture model for dm distribution in single band is available, it's straightforward to
+   compute the probability that a source is resolved. The same model allows us to compute
+   expected completeness and contamination for the unresolved component. We can test these
+   using HST-based labels. However, one needs to be careful because HST labels are not perfect.
+   There are HST stars that appear resolved in Rubin and have non-stellar colors (quasars, close
+   binary stars) and some HST galaxies are cannot be resolved using Rubin images obtained with
+   ground-based seeing. 
+
+4) describe difficulties with the multi-band case: one needs to model dm distribution in
+    the six-dimensional ugrizy space, but this distribution is a strong function of apparent
+    magnitude due to changing populations of stars and galaxies, a strong function of
+    sky location due to varying stellar content of the Milky Way, and of course a strong
+    function of the achieved image depth and resulting source signal-to-noise ratio.
+
+   Comment also that decisive evidence that a source is resolved in one band should not be
+   downgraded by many other bands where it is unresolved (comment also on the astrophysics
+   of galaxies and the need for underlying latent variable that we discussed earlier).
+
+   We tried to combine pS from different bands using gaussian copula but that didn't work out.
+   For this reason, we introduce an ansatz that first combines dm information from different
+   bands and then computes the final pS, and expected completeness and contamination for
+   the unresolved component.
+
+
+5) We know that for unresolved sources, the dm distribution in the multi-dimensional case can
+   be modeled as a multi-variate gaussian with diagonal correlation matrix (or should it be covariance
+   matrix?). To quantitatively reject the hypothesis that a source is unresolved, we introduce
+   variable D = sqrt( sum (D_i^2)), where i = ugrizy (or subset of N bands) and D_i is dm in
+   a given band normalized by the width (standard deviation) of the modeled unresolved component. 
+
+   For unresolved component, D follows chi distribution with N degrees for freedom. Discuss what
+   happens if it can be assumed that resolved component follows a log-normal distribution with
+   parameters mu and sigma varying from band to band, and multi-band distribution is highly
+   correlated between bands (rho > 0.9), unlike for unesolved component where it can be assumed
+   uncorrelated.
+
+6) We model the D distribution as a two-component mixture. Motivated by the expected chi
+   distribution in ideal gaussian case, we first fit function f(x) = C * x^a * exp(-b*x) to given
+   D distribution at values D < Dcutoff = 2*np.sqrt(N-1)   (D=2 for N-1).
+   As a sanity check, we expect that a ~ (N-1) and b ~ 0.5.  
+
+
+7) next we fit the entire D distribution with two components. The first component (unresolved)
+   is kept f_unr(D) = C_unr * D^a * exp(-b*D^2),
+    where C_unr is a free normalization parameter and a and b are kept fixed to values from the
+    previous step in 6) )
+
+   We again fit the resolved component with a small number of log-normal distributions.
+   But discuss theoretical expectation too (the noncentral chi distribution), as per earlier
+   discussions. 
+ 
+
+To mitigate potential problems that Nirav might experience with fitting D distributions,
+and to enable me and Daniel to proceed with other work, I propose that Nirav first implements
+an intermediate step. Assuming that the first step of fitting dm distributions is now reverted
+back to the version that worked (with gaussian fits to the unresolved component), please
+could you do the following (before continuing to fight with D mixture fits):
+- rename pS based on dm from individual bands to pSs and store as new columns
+- compute D in each band as dm/sigU, where sigU is the value for that particular source,
+   and store as 6 new columns
+
+Give this new catalog, I can repeat my analysis but now based on actual sigU instead of
+approximate values I used before. In the worst case scenario, we can simply say that one
+can select unresolved population by D_{riz} < 3 and we can compare that result to the
+performance of single band (and Daniel and I can complete plots for the paper).
+
+Nirav, OK? Could you please let us know when this new catalog would be ready and
+git push-ed?
+
+

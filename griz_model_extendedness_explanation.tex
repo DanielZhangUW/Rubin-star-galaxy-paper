@@ -1,0 +1,287 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\title{Understanding the Rubin \texttt{griz\_model\_extendedness} Calculation}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+The function computes a continuous extendedness score for each object in an
+Astropy table. It can calculate the score separately in individual
+photometric bands or combine flux measurements from multiple bands.
+
+The algorithm compares PSF flux with model flux, applies an empirical
+calibration and an uncertainty correction, and then modifies the result
+using a characteristic source size. The final score is clipped to the
+interval $[0,1]$. It should be interpreted as a morphology ranking statistic,
+not automatically as a calibrated probability that an object is a star or
+galaxy.
+
+\section{Characteristic source size}
+The code calculates
+\begin{equation}
+r_{\rm model} = \sqrt{\frac{r_x^2+r_y^2}{2}},
+\end{equation}
+where $r_x$ and $r_y$ are the two size measurements selected by
+\texttt{size\_column}. This is their quadratic mean. For a circular source,
+$r_x=r_y$ and hence $r_{\rm model}=r_x=r_y$.
+
+A compact-source selection is defined by
+\begin{equation}
+S_{\rm small} =
+\begin{cases}
+1, & r_{\rm model}<r_{\rm compact,max},\\
+0, & \text{otherwise}.
+\end{cases}
+\end{equation}
+This selection is used for the optional flux-ratio calibration.
+
+\section{Individual and combined bands}
+The code constructs a mapping between output bands and input bands.
+An individual output band uses one input band, while a combined output
+band (e.g., griz) uses several input bands.
+
+For a combined band, only measurements satisfying all of the following
+conditions contribute in that band:
+\begin{itemize}
+\item PSF and model fluxes are finite;
+\item PSF and model fluxes are positive;
+\item PSF and model flux uncertainties are positive.
+\end{itemize}
+
+The combined fluxes are
+\begin{align}
+F_{\rm PSF} &= \sum_b F_{{\rm PSF},b},\\
+F_{\rm model} &= \sum_b F_{{\rm model},b}.
+\end{align}
+The corresponding uncertainties are added in quadrature:
+\begin{align}
+\sigma_{\rm PSF} &= \sqrt{\sum_b \sigma_{{\rm PSF},b}^{\,2}},\\
+\sigma_{\rm model} &= \sqrt{\sum_b \sigma_{{\rm model},b}^{\,2}}.
+\end{align}
+The validity test is performed independently for each input band. Thus,
+an object can contribute measurements from only a subset of the bands.
+If the accumulated uncertainty is zero, the code replaces it with infinity
+to avoid division by zero.
+
+\section{PSF signal-to-noise and flux ratio}
+The PSF signal-to-noise ratio is
+\begin{equation}
+({\rm S/N})_{\rm PSF} =
+\frac{F_{\rm PSF}}{\sigma_{\rm PSF}}.
+\end{equation}
+The central morphological quantity is the PSF-to-model flux ratio:
+\begin{equation}
+R = \frac{F_{\rm PSF}}{F_{\rm model}}.
+\end{equation}
+For a point source, the two flux estimates are expected to be similar, so
+$R$ is expected to be near unity. For an extended source, the PSF fit
+typically captures a smaller fraction of the total flux, giving $R<1$.
+
+\section{Empirical flux-ratio calibration}
+If the calibration option is enabled, the code selects objects satisfying
+\begin{equation}
+r_{\rm model}<r_{\rm compact,max},
+\qquad
+({\rm S/N})_{\rm PSF}>({\rm S/N})_{\rm min}.
+\end{equation}
+If the number of selected objects exceeds the configured minimum, it
+computes their median flux ratio,
+\begin{equation}
+R_{\rm med} =
+\operatorname{median}_{i\in S_{\rm cal}}(R_i),
+\end{equation}
+and rescales the ratios for all objects:
+\begin{equation}
+\boxed{R_i'=\frac{R_i}{R_{\rm med}}.}
+\end{equation}
+This is intended to remove a flux-independent systematic offset in the
+PSF/model flux ratio. The calibration is performed separately for each
+output band, including a combined band.
+
+\section{Uncertainty in the flux ratio}
+For
+\begin{equation}
+R=\frac{A}{B},
+\end{equation}
+first-order propagation of independent errors gives
+\begin{equation}
+\sigma_R^2 =
+\left(\frac{\partial R}{\partial A}\right)^2\sigma_A^2+
+\left(\frac{\partial R}{\partial B}\right)^2\sigma_B^2.
+\end{equation}
+Since
+\begin{equation}
+\frac{\partial R}{\partial A}=\frac{1}{B},
+\qquad
+\frac{\partial R}{\partial B}=-\frac{A}{B^2},
+\end{equation}
+the uncertainty is
+\begin{equation}
+\boxed{
+\sigma_R =
+\sqrt{
+\left(\frac{\sigma_{\rm PSF}}{F_{\rm model}}\right)^2+
+\left(
+\frac{F_{\rm PSF}\sigma_{\rm model}}{F_{\rm model}^2}
+\right)^2
+}.
+}
+\end{equation}
+This expression assumes independent PSF and model flux errors. If the
+measurements are correlated, a covariance term is needed.
+
+\paragraph{Implementation detail.}
+In the supplied code, the flux ratio may be divided by $R_{\rm med}$, but
+\texttt{flux\_ratio\_err} is calculated from the unscaled fluxes and is not
+divided by $R_{\rm med}$. Therefore, when $R_{\rm med}\ne 1$, the
+uncertainty term is not rescaled consistently with the calibrated ratio.
+
+\section{Preliminary extendedness score}
+The code forms
+\begin{equation}
+\boxed{E_0=1-R'+C\sigma_R,}
+\end{equation}
+where $C$ is \texttt{fluxerr\_coefficent} (spelling as in the supplied
+code). The first term, $1-R'$, is the morphological signal. The second
+term, $C\sigma_R$, is an uncertainty-dependent upward correction.
+Consequently, objects with larger flux-ratio uncertainty can receive
+larger scores even when their measured flux ratios are identical.
+
+For a point source with $R'=1$, the preliminary score is
+$E_0=C\sigma_R$, not necessarily zero.
+
+\section{Size modulation and clipping of negative values}
+The score is multiplied by a size-dependent factor:
+\begin{equation}
+E_1=E_0\sqrt{\frac{r_{\rm model}}{r_{\rm compact,max}}}.
+\end{equation}
+This suppresses the score for objects smaller than the reference compact
+size and increases it for larger objects.
+
+The code then sets finite negative values to zero:
+\begin{equation}
+E_2 =
+\begin{cases}
+0, & E_1<0 \text{ and } E_1 \text{ is finite},\\
+E_1, & \text{otherwise}.
+\end{cases}
+\end{equation}
+The code does not explicitly replace NaN or positive infinity at this step.
+
+\section{Final nonlinear transformation}
+Let $s=\texttt{fluxerr\_stretch}$. The code first multiplies the
+intermediate score by $s$, and then applies a sigmoid-like rational
+transformation. The final result is
+\begin{equation}
+\boxed{
+E_{\rm final} =
+\operatorname{clip}\left[
+\frac{(s+1)E_2}{1+sE_2},\,0,\,1
+\right].
+}
+\end{equation}
+For positive $s$ and nonnegative $E_2$, the transformation is monotonic.
+At small $E_2$,
+\begin{equation}
+E_{\rm final}\simeq (s+1)E_2,
+\end{equation}
+while at large $E_2$ the rational expression approaches $(s+1)/s$,
+after which clipping sets the result to unity.
+
+\section{Output}
+For each output band, the function formats an output-column name using
+\texttt{output\_column} and stores the corresponding array in a dictionary.
+The returned dictionary can then be used by the calling code to add the
+computed columns to a catalog.
+
+\section{Compact mathematical summary}
+For finite, valid measurements, the main calculation can be summarized as
+\begin{align}
+r_{\rm model} &=
+\sqrt{\frac{r_x^2+r_y^2}{2}},\\
+R &= \frac{F_{\rm PSF}}{F_{\rm model}},\\
+R' &= \frac{R}{R_{\rm med}}
+\quad\text{if the optional calibration is applied},\\
+\sigma_R &=
+\sqrt{
+\left(\frac{\sigma_{\rm PSF}}{F_{\rm model}}\right)^2+
+\left(
+\frac{F_{\rm PSF}\sigma_{\rm model}}{F_{\rm model}^2}
+\right)^2
+},\\
+E_0 &= 1-R'+C\sigma_R,\\
+E_1 &= E_0\sqrt{\frac{r_{\rm model}}{r_{\rm compact,max}}},\\
+E_2 &= \max(0,E_1)
+\quad\text{for finite }E_1,\\
+E_{\rm final} &=
+\operatorname{clip}\left[
+\frac{(s+1)E_2}{1+sE_2},\,0,\,1
+\right].
+\end{align}
+For a combined band, $F_{\rm PSF}$ and $F_{\rm model}$ are sums over
+the valid input bands, and their uncertainties are combined in quadrature.
+
+\section{Scientific interpretation and caveats}
+\begin{enumerate}
+\item \textbf{Not a posterior probability.}
+Although bounded between zero and one, this score is not explicitly
+derived from a Bayesian posterior such as
+$P(\mathrm{star}\mid\mathrm{data})$ or
+$P(\mathrm{galaxy}\mid\mathrm{data})$. It is a heuristic morphology
+score whose calibration and classification performance require
+independent validation.
+
+\item \textbf{Magnitude dependence.}
+The uncertainty term $C\sigma_R$ can increase as measurements become
+noisier. This can introduce magnitude-dependent behavior in
+star--galaxy separation.
+
+\item \textbf{Dependence on fitted size.}
+Two objects with identical flux ratios and uncertainties can receive
+different scores because of the size factor.
+
+\item \textbf{Combined bands are combined at the flux level.}
+The griz score uses a ratio of summed fluxes,
+\begin{equation}
+R_{\rm griz} =
+\frac{F_{{\rm PSF},g}+F_{{\rm PSF},r}
++F_{{\rm PSF},i}+F_{{\rm PSF},z}}
+{F_{{\rm model},g}+F_{{\rm model},r}
++F_{{\rm model},i}+F_{{\rm model},z}},
+\end{equation}
+not an average of the four per-band extendedness scores.
+
+\item \textbf{Calibration-sample assumptions.}
+The median correction assumes that compact, high-S/N calibration
+objects provide a suitable point-source reference. Contamination by
+extended sources, or variation of the ratio with magnitude, color, or
+position, can limit the correction.
+
+\item \textbf{Implementation details to verify.}
+The uncertainty term is not divided by the median calibration factor
+when the flux ratio is calibrated. Also, in combined-band processing,
+valid bands are included independently, so the number of contributing
+bands can differ between objects.
+\end{enumerate}
+
+\paragraph{Overall assessment.}
+The algorithm combines a PSF/model flux ratio, its estimated uncertainty,
+and a characteristic size into a continuous morphology score. It is
+potentially useful as a ranking statistic, but it should not be
+interpreted as a calibrated star or galaxy probability without
+validation against an independent reference sample. For quantitative
+star--galaxy separation, it is particularly important to test the
+magnitude dependence introduced by the uncertainty term and the impact
+of the size correction on completeness and contamination.
+
+\end{document}

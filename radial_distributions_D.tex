@@ -1,0 +1,1004 @@
+% !TEX program = pdflatex
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{Radial Distributions in One and Two Dimensions}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Motivation and notation}
+
+We are interested in the distribution of a radial distance constructed from
+Gaussian or mixture-distributed coordinates.  For two variables we define
+\begin{equation}
+    Q = x^2+y^2,
+    \qquad
+    D = \sqrt{Q} = \sqrt{x^2+y^2}.
+\end{equation}
+More generally, for $N$ variables,
+\begin{equation}
+    Q = \sum_{i=1}^N x_i^2,
+    \qquad
+    D = \sqrt{\sum_{i=1}^N x_i^2}.
+\end{equation}
+
+The distinction between $Q=D^2$ and $D$ is important.  The squared quantity
+often follows a $\chi^2$ or generalized $\chi^2$ distribution, whereas the
+radial quantity $D$ follows the corresponding $\chi$ or generalized radial
+distribution.
+
+Throughout, independence is assumed when explicitly stated.  Correlations
+must be included through the covariance matrix when they are present.
+
+\section{One-dimensional Gaussian}
+
+Suppose
+\begin{equation}
+    x \sim N(0,\sigma^2).
+\end{equation}
+Then the standardized variable
+\begin{equation}
+    z = \frac{x}{\sigma}
+\end{equation}
+follows $N(0,1)$.
+
+If we define
+\begin{equation}
+    Q = \frac{x^2}{\sigma^2},
+\end{equation}
+then
+\begin{equation}
+    \boxed{Q\sim\chi^2_1}.
+\end{equation}
+
+Equivalently,
+\begin{equation}
+    D = \frac{|x|}{\sigma}
+\end{equation}
+follows a chi distribution with one degree of freedom, which is also the
+half-normal distribution:
+\begin{equation}
+    \boxed{D\sim\chi_1}.
+\end{equation}
+
+Its PDF is
+\begin{equation}
+    p(D)
+    =
+    \sqrt{\frac{2}{\pi}}
+    \exp\!\left(-\frac{D^2}{2}\right),
+    \qquad D\ge 0.
+\end{equation}
+
+For an unstandardized quantity $y=|x|$, the PDF is
+\begin{equation}
+    p(y)
+    =
+    \sqrt{\frac{2}{\pi}}\,
+    \frac{1}{\sigma}
+    \exp\!\left(-\frac{y^2}{2\sigma^2}\right),
+    \qquad y\ge 0.
+\end{equation}
+
+\section{$N$ independent standard-normal variables}
+
+Suppose
+\begin{equation}
+    x_i\sim N(0,1),
+    \qquad i=1,\ldots,N,
+\end{equation}
+and the variables are independent.
+
+Then
+\begin{equation}
+    Q=\sum_{i=1}^N x_i^2
+\end{equation}
+has the chi-square distribution
+\begin{equation}
+    \boxed{Q\sim\chi^2_N}.
+\end{equation}
+
+The radial distance
+\begin{equation}
+    D=\sqrt{\sum_{i=1}^N x_i^2}
+\end{equation}
+therefore follows a chi distribution:
+\begin{equation}
+    \boxed{D\sim\chi_N}.
+\end{equation}
+
+Its PDF is
+\begin{equation}
+    p(D)
+    =
+    \frac{2^{1-N/2}}{\Gamma(N/2)}
+    D^{N-1}
+    \exp\!\left(-\frac{D^2}{2}\right),
+    \qquad D\ge0.
+\end{equation}
+
+For a common scale $\sigma$,
+\begin{equation}
+    x_i\sim N(0,\sigma^2),
+\end{equation}
+we have
+\begin{equation}
+    \frac{D}{\sigma}\sim\chi_N,
+    \qquad
+    \frac{D^2}{\sigma^2}\sim\chi^2_N,
+\end{equation}
+and hence
+\begin{equation}
+    p(D)
+    =
+    \frac{2^{1-N/2}}{\Gamma(N/2)\sigma^N}
+    D^{N-1}
+    \exp\!\left(-\frac{D^2}{2\sigma^2}\right).
+\end{equation}
+
+The mean radial distance is
+\begin{equation}
+    E[D]
+    =
+    \sigma\sqrt{2}\,
+    \frac{\Gamma((N+1)/2)}{\Gamma(N/2)}
+    \simeq
+    \sigma\sqrt{N-\frac{1}{2}}
+\end{equation}
+for large $N$.  Thus a perfectly typical point in $N$ dimensions is not
+located near $D=0$; rather, its radius is of order $\sqrt{N}\,\sigma$.
+
+\section{General Gaussian mean: the noncentral chi distribution}
+
+Suppose the coordinates are independent and have a common mean and variance,
+\begin{equation}
+    x_i\sim N(\mu,\sigma^2).
+\end{equation}
+Define the standardized variables
+\begin{equation}
+    z_i = \frac{x_i}{\sigma}
+    \sim N\!\left(\frac{\mu}{\sigma},1\right).
+\end{equation}
+
+Then
+\begin{equation}
+    Q=\frac{D^2}{\sigma^2}
+    =\sum_{i=1}^N z_i^2
+\end{equation}
+follows a noncentral chi-square distribution:
+\begin{equation}
+    \boxed{
+    Q\sim\chi'^2_N(\lambda^2)
+    },
+\end{equation}
+where
+\begin{equation}
+    \boxed{
+    \lambda^2
+    =
+    N\frac{\mu^2}{\sigma^2}
+    }.
+\end{equation}
+
+Equivalently,
+\begin{equation}
+    \boxed{
+    \frac{D}{\sigma}\sim\chi_N(\lambda)
+    },
+\end{equation}
+where the noncentral chi parameter is
+\begin{equation}
+    \boxed{
+    \lambda
+    =
+    \sqrt{N}\,\frac{|\mu|}{\sigma}.
+    }
+\end{equation}
+
+More generally, if
+\begin{equation}
+    x_i\sim N(\mu_i,\sigma^2),
+\end{equation}
+then
+\begin{equation}
+    \lambda
+    =
+    \frac{\sqrt{\sum_i\mu_i^2}}{\sigma}
+    =
+    \frac{\|\bm{\mu}\|}{\sigma}.
+\end{equation}
+
+The quantity $\lambda$ therefore measures the distance of the mean vector
+from the origin in units of $\sigma$.
+
+\section{Correlated Gaussian variables: generalized noncentral $\chi^2$}
+
+For a multivariate Gaussian,
+\begin{equation}
+    \bm{x}\sim N_N(\bm{\mu},\bm{\Sigma}),
+\end{equation}
+consider
+\begin{equation}
+    Q=\bm{x}^{T}\bm{x}.
+\end{equation}
+
+If $\bm{\Sigma}$ is proportional to the identity matrix,
+\begin{equation}
+    \bm{\Sigma}=\sigma^2\bm{I},
+\end{equation}
+the result is the ordinary noncentral $\chi^2$ distribution described above.
+
+For a general covariance matrix, however, $Q$ follows a
+\emph{generalized noncentral chi-square distribution}.  To see the structure,
+diagonalize the covariance matrix:
+\begin{equation}
+    \bm{\Sigma}
+    =
+    \bm{U}
+    \begin{pmatrix}
+    \lambda_1 && 0\\
+    & \ddots &\\
+    0 && \lambda_N
+    \end{pmatrix}
+    \bm{U}^{T}.
+\end{equation}
+After rotating the mean,
+\begin{equation}
+    \bm{m}=\bm{U}^{T}\bm{\mu},
+\end{equation}
+we can write
+\begin{equation}
+    \boxed{
+    Q=
+    \sum_{i=1}^N
+    \lambda_i
+    \left(
+        Z_i+\frac{m_i}{\sqrt{\lambda_i}}
+    \right)^2
+    },
+\end{equation}
+where the $Z_i$ are independent standard normal variables.
+
+Thus $Q$ is a weighted sum of noncentral $\chi^2_1$ variables.  Only when
+all eigenvalues are equal does this reduce to an ordinary noncentral
+$\chi^2$ distribution.
+
+\section{Two-dimensional correlated Gaussian population}
+
+Consider
+\begin{equation}
+    \begin{pmatrix}x\\y\end{pmatrix}
+    \sim
+    N\!\left[
+    \begin{pmatrix}\mu_x\\\mu_y\end{pmatrix},
+    \begin{pmatrix}
+    \sigma_x^2 & \rho\sigma_x\sigma_y\\
+    \rho\sigma_x\sigma_y & \sigma_y^2
+    \end{pmatrix}
+    \right].
+\end{equation}
+
+We are interested in
+\begin{equation}
+    D=\sqrt{x^2+y^2}.
+\end{equation}
+
+In general, $D$ does not have the ordinary chi distribution and $Q=D^2$
+does not have an ordinary noncentral $\chi^2$ distribution unless the
+covariance matrix is isotropic.
+
+For the radial PDF, use
+\begin{equation}
+    x=D\cos\theta,
+    \qquad
+    y=D\sin\theta.
+\end{equation}
+The Jacobian is $D$, so
+\begin{equation}
+    \boxed{
+    p_B(D)
+    =
+    D\int_0^{2\pi}
+    p_B(D\cos\theta,D\sin\theta)\,d\theta
+    }.
+\end{equation}
+
+For the correlated bivariate normal, the joint PDF is
+\begin{align}
+    p_B(x,y)
+    &=
+    \frac{1}
+    {2\pi\sigma_x\sigma_y\sqrt{1-\rho^2}}
+    \\
+    &\quad\times
+    \exp\left[
+    -\frac{1}{2(1-\rho^2)}
+    \left(
+    \frac{(x-\mu_x)^2}{\sigma_x^2}
+    -\frac{2\rho(x-\mu_x)(y-\mu_y)}
+    {\sigma_x\sigma_y}
+    +\frac{(y-\mu_y)^2}{\sigma_y^2}
+    \right)
+    \right].
+\end{align}
+
+Substitution into the radial integral gives the exact one-dimensional
+numerical expression for $p_B(D)$.
+
+\subsection{Equal dispersions}
+
+If
+\begin{equation}
+    \sigma_x=\sigma_y=\sigma,
+\end{equation}
+the covariance matrix has eigenvalues
+\begin{equation}
+    \lambda_+=\sigma^2(1+\rho),
+    \qquad
+    \lambda_-=\sigma^2(1-\rho).
+\end{equation}
+
+The corresponding rotated coordinates are
+\begin{equation}
+    u=\frac{x+y}{\sqrt{2}},
+    \qquad
+    v=\frac{x-y}{\sqrt{2}}.
+\end{equation}
+The rotated variables are independent with
+\begin{align}
+    u &\sim N\!\left(
+        \frac{\mu_x+\mu_y}{\sqrt{2}},
+        \sigma^2(1+\rho)
+        \right),
+    \\
+    v &\sim N\!\left(
+        \frac{\mu_x-\mu_y}{\sqrt{2}},
+        \sigma^2(1-\rho)
+        \right).
+\end{align}
+
+Since
+\begin{equation}
+    D^2=x^2+y^2=u^2+v^2,
+\end{equation}
+the generalized noncentral $\chi^2$ representation is
+\begin{align}
+    D^2
+    &=
+    \sigma^2(1+\rho)
+    \left[
+    Z_+
+    +
+    \frac{\mu_x+\mu_y}
+    {\sigma\sqrt{2(1+\rho)}}
+    \right]^2
+    \\
+    &\quad+
+    \sigma^2(1-\rho)
+    \left[
+    Z_-
+    +
+    \frac{\mu_x-\mu_y}
+    {\sigma\sqrt{2(1-\rho)}}
+    \right]^2,
+\end{align}
+where $Z_+$ and $Z_-$ are independent $N(0,1)$ variables.
+
+For $\rho\rightarrow 1$, one eigenvalue tends to zero and the distribution
+approaches an effectively one-dimensional distribution along the correlated
+direction.
+
+
+\section{Two-component PDFs and the AA, AB, BA, BB decomposition}
+
+It is useful to distinguish two different meanings of a statement such as
+\begin{equation}
+    p_x(x)=(1-f_x)p_{Ax}(x)+f_xp_{Bx}(x),
+\end{equation}
+with an analogous expression for $y$.  The distinction is whether the
+population assignment is made independently for $x$ and $y$, or whether the
+two coordinates of a single object share the same population label.
+
+\subsection{Independent component assignments: AA, AB, BA, BB}
+
+Suppose first that the component assignment for $x$ is independent of the
+component assignment for $y$.  Then the joint distribution is
+\begin{align}
+    p(x,y)
+    &=
+    (1-f_x)(1-f_y)\,p_{Ax}(x)p_{Ay}(y)
+    \nonumber\\
+    &\quad+
+    (1-f_x)f_y\,p_{Ax}(x)p_{By}(y)
+    \nonumber\\
+    &\quad+
+    f_x(1-f_y)\,p_{Bx}(x)p_{Ay}(y)
+    \nonumber\\
+    &\quad+
+    f_xf_y\,p_{Bx}(x)p_{By}(y).
+\end{align}
+
+Thus there are four possible combinations:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Combination & Weight & Meaning\\
+\midrule
+AA & $(1-f_x)(1-f_y)$ & $x$ is A, $y$ is A\\
+AB & $(1-f_x)f_y$ & $x$ is A, $y$ is B\\
+BA & $f_x(1-f_y)$ & $x$ is B, $y$ is A\\
+BB & $f_xf_y$ & $x$ is B, $y$ is B\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The corresponding distribution of $D=\sqrt{x^2+y^2}$ is therefore
+\begin{equation}
+    \boxed{
+    p_D(D)
+    =
+    w_{AA}p_{AA}(D)
+    +w_{AB}p_{AB}(D)
+    +w_{BA}p_{BA}(D)
+    +w_{BB}p_{BB}(D).
+    }
+\end{equation}
+
+For a given combination $UV$, if $x$ and $y$ are independent conditional
+on that combination, the radial PDF follows from the polar-coordinate
+transformation
+\begin{equation}
+    x=D\cos\theta,\qquad
+    y=D\sin\theta,
+\end{equation}
+with Jacobian $D$:
+\begin{equation}
+    \boxed{
+    p_{UV}(D)
+    =
+    D\int_0^{2\pi}
+    p_{Ux}(D\cos\theta)
+    p_{Vy}(D\sin\theta)
+    \,d\theta,
+    \qquad D\ge0.
+    }
+\end{equation}
+
+The corresponding PDF of $Q=D^2$ is
+\begin{equation}
+    \boxed{
+    p_{UV}(Q)
+    =
+    \frac{1}{2}
+    \int_0^{2\pi}
+    p_{Ux}(\sqrt{Q}\cos\theta)
+    p_{Vy}(\sqrt{Q}\sin\theta)
+    \,d\theta,
+    \qquad Q\ge0.
+    }
+\end{equation}
+The relation between the two PDFs is
+\begin{equation}
+    p_Q(Q)
+    =
+    \frac{p_D(\sqrt Q)}{2\sqrt Q}.
+\end{equation}
+
+For the AA term in the present model,
+\begin{equation}
+    x,y\sim N(0,1)
+\end{equation}
+independently, so
+\begin{equation}
+    p_{AA}(D)=De^{-D^2/2},
+\end{equation}
+and
+\begin{equation}
+    p_{AA}(Q)=\frac{1}{2}e^{-Q/2},
+\end{equation}
+which are respectively the Rayleigh distribution with unit scale and
+the $\chi^2_2$ distribution.
+
+The AB and BA terms are generally more complicated.  Even if the A
+distribution is $N(0,1)$ and the B distribution is $N(\mu,\sigma^2)$,
+different scales or nonzero means mean that $Q$ is not, in general, an
+ordinary noncentral $\chi^2$ variable.  Rather, it is a generalized
+noncentral quadratic-form distribution.  In the special case that both
+coordinates have unit variance, it reduces to an ordinary noncentral
+$\chi^2_2$ distribution when the coordinates are independent.
+
+The BB term is also special in the model considered here because the B
+coordinates can be strongly correlated.  Its joint PDF is then not the
+product $p_{Bx}(x)p_{By}(y)$, and the radial PDF must instead be computed
+from the full bivariate distribution:
+\begin{equation}
+    \boxed{
+    p_{BB}(D)
+    =
+    D\int_0^{2\pi}
+    p_{BB}(D\cos\theta,D\sin\theta)\,d\theta.
+    }
+\end{equation}
+For a correlated bivariate Gaussian this is the generalized noncentral
+Gaussian quadratic-form case described earlier.
+
+\subsection{Shared object-level population label: only AA and BB}
+
+The model used for the simulations in this work is different.  Each object
+belongs to exactly one population: either A or B.  Consequently the same
+population label applies simultaneously to both coordinates.
+
+In that case there are only two possible states,
+\begin{equation}
+    AA \qquad\hbox{or}\qquad BB,
+\end{equation}
+and the mixed states AB and BA are absent:
+\begin{equation}
+    w_{AB}=w_{BA}=0.
+\end{equation}
+
+Writing
+\begin{equation}
+    P(A)=f_A,\qquad
+    P(B)=f_B,\qquad
+    f_A+f_B=1,
+\end{equation}
+the joint PDF becomes
+\begin{equation}
+    \boxed{
+    p(x,y)
+    =
+    f_Ap_{AA}(x,y)
+    +
+    f_Bp_{BB}(x,y).
+    }
+\end{equation}
+
+Correspondingly,
+\begin{equation}
+    \boxed{
+    p_D(D)
+    =
+    f_Ap_{AA}(D)
+    +
+    f_Bp_{BB}(D).
+    }
+\end{equation}
+
+This is the mixture appropriate when population membership is a property
+of the object rather than of each coordinate independently.
+
+For the simulation model,
+\begin{equation}
+    f_A=1-f_B,
+\end{equation}
+and the marginal mixture fractions for $x$ and $y$ are necessarily equal:
+\begin{equation}
+    f_x=f_y=f_B.
+\end{equation}
+
+This distinction is important.  If $f_x=f_y=0.5$ but component assignments
+are independent, the mixture contains 25\% AA, 25\% AB, 25\% BA, and 25\%
+BB objects.  If instead each object is assigned to A or B once and that
+label applies to both coordinates, the mixture contains 50\% AA and 50\%
+BB objects and no AB or BA objects.
+
+In the latter case, correlations can be included naturally within the BB
+population without introducing AB or BA populations.  This is the model
+used in the toy examples below.
+
+\section{A two-population mixture}
+
+We next consider the model used in the simulations.  Every object belongs
+to either population A or population B.  Thus there is a single population
+label, and
+\begin{equation}
+    P(A)=f_A,
+    \qquad
+    P(B)=f_B,
+    \qquad
+    f_A+f_B=1.
+\end{equation}
+
+This differs from assigning the components of $x$ and $y$ independently.
+In particular, there are only two mixture components, not four.
+
+\subsection{Population A}
+
+Population A is
+\begin{equation}
+    x,y\sim N(0,1)
+\end{equation}
+with zero correlation.  Hence
+\begin{equation}
+    \boxed{
+    p_A(D)=D\,e^{-D^2/2},
+    \qquad D\ge0.
+    }
+\end{equation}
+
+This is the Rayleigh distribution with unit scale, equivalently the
+$\chi_2$ distribution.
+
+\subsection{Population B}
+
+Population B can have arbitrary
+\begin{equation}
+    \mu_x,\mu_y,\sigma_x,\sigma_y,\rho.
+\end{equation}
+If it is a correlated bivariate normal, $p_B(D)$ is obtained from the
+radial integral above.
+
+The complete model is then the mixture
+\begin{equation}
+    \boxed{
+    p(D)
+    =
+    f_A p_A(D)
+    +
+    f_B p_B(D).
+    }
+\end{equation}
+
+\subsection{Example}
+
+For the toy model
+\begin{equation}
+    f_A=0.5,\qquad f_B=0.5,
+\end{equation}
+\begin{equation}
+    \mu_x=\mu_y=40,
+    \qquad
+    \sigma_x=\sigma_y=10,
+    \qquad
+    \rho=0.9,
+\end{equation}
+the B population is centered near
+\begin{equation}
+    D\simeq\sqrt{40^2+40^2}=56.6.
+\end{equation}
+
+The strong correlation gives
+\begin{equation}
+    \sigma_+=10\sqrt{1+0.9}\simeq13.78,
+    \qquad
+    \sigma_-=10\sqrt{1-0.9}\simeq3.16.
+\end{equation}
+Thus the B population is elongated strongly along the $x=y$ direction.
+
+The A population is concentrated near $D\sim1$, while the B population is
+concentrated near $D\sim56.6$.  The total $p(D)$ therefore has two
+well-separated components.
+
+\section{Replacing the normal B population by a correlated lognormal}
+
+For a lognormal B population, $x$ and $y$ are positive and we model their
+logarithms as a correlated Gaussian:
+\begin{equation}
+    \ln x \sim N(\nu_x,\tau_x^2),
+    \qquad
+    \ln y \sim N(\nu_y,\tau_y^2).
+\end{equation}
+
+If the desired linear-space mean and standard deviation are
+$\mu_x,\sigma_x$, then
+\begin{equation}
+    \tau_x^2
+    =
+    \ln\left(1+\frac{\sigma_x^2}{\mu_x^2}\right),
+\end{equation}
+\begin{equation}
+    \nu_x
+    =
+    \ln\mu_x-\frac{\tau_x^2}{2},
+\end{equation}
+and similarly for $y$.
+
+If $\rho$ is the desired Pearson correlation of the linear variables
+$x$ and $y$, the correlation of their logarithms is
+\begin{equation}
+    \boxed{
+    \rho_{\log}
+    =
+    \frac{
+    \ln\left[
+    1+\rho
+    \left(\frac{\sigma_x}{\mu_x}\right)
+    \left(\frac{\sigma_y}{\mu_y}\right)
+    \right]
+    }
+    {\tau_x\tau_y}
+    }.
+\end{equation}
+
+The bivariate lognormal joint PDF is obtained by transforming the correlated
+Gaussian density in $(\ln x,\ln y)$, including the Jacobian $1/(xy)$.
+
+Because $x>0$ and $y>0$, the radial transformation occupies only the first
+quadrant.  Consequently,
+\begin{equation}
+    \boxed{
+    p_B(D)
+    =
+    D\int_0^{\pi/2}
+    p_B(D\cos\theta,D\sin\theta)\,d\theta.
+    }
+\end{equation}
+
+The overall mixture remains
+\begin{equation}
+    p(D)
+    =
+    f_Ap_A(D)+f_Bp_B(D).
+\end{equation}
+
+Unlike the normal B case, the lognormal model has a strongly asymmetric
+positive tail in the individual coordinates, and its radial distribution
+inherits this asymmetry.
+
+\section{Generalization to arbitrary radial coordinate distributions}
+
+A useful general form encountered in fitting radial distributions is
+\begin{equation}
+    f(x)=C\,x^a e^{-bx^2},
+    \qquad x>0,
+\end{equation}
+with $a>-1$ and $b>0$.
+
+The normalization condition gives
+\begin{equation}
+    \boxed{
+    C=
+    \frac{2\,b^{(a+1)/2}}
+    {\Gamma((a+1)/2)}
+    }.
+\end{equation}
+
+This family contains the chi distributions.  In particular,
+\begin{equation}
+    a=N-1,
+    \qquad
+    b=\frac{1}{2\sigma^2}
+\end{equation}
+corresponds to
+\begin{equation}
+    x=D
+\end{equation}
+for an $N$-dimensional zero-mean isotropic Gaussian, up to the appropriate
+scale factor.
+
+This is why a fit of the form $C x^a e^{-bx^2}$ can be interpreted as an
+empirical test of the expected dimensionality:
+\begin{equation}
+    \boxed{N_{\rm eff}=a+1},
+    \qquad
+    \boxed{\sigma=\frac{1}{\sqrt{2b}}}.
+\end{equation}
+
+\section{Unbinned maximum-likelihood fitting}
+
+For unbinned observations $\{x_j\}$ from the normalized family
+\begin{equation}
+    f(x\mid a,b)
+    =
+    C(a,b)x^a e^{-bx^2},
+\end{equation}
+the log-likelihood is
+\begin{equation}
+    \ln L
+    =
+    M\ln C
+    +
+    a\sum_{j=1}^M\ln x_j
+    -
+    b\sum_{j=1}^M x_j^2,
+\end{equation}
+where
+\begin{equation}
+    C=
+    \frac{2\,b^{(a+1)/2}}
+    {\Gamma((a+1)/2)}.
+\end{equation}
+
+The normalization means that $C$ is not an independent free parameter.
+
+For fixed $a$, the maximum-likelihood estimate of $b$ has the analytic form
+\begin{equation}
+    \boxed{
+    \widehat b(a)
+    =
+    \frac{(a+1)M}
+    {2\sum_j x_j^2}
+    }.
+\end{equation}
+
+Thus the two-parameter MLE can be reduced to a one-dimensional numerical
+optimization over $a$, followed by evaluation of $\widehat b(a)$.
+
+\section{Classification of A versus B using $D$}
+
+The most useful quantity for classification is the posterior probability of
+population membership.
+
+For two populations,
+\begin{equation}
+    p(D)
+    =
+    f_Ap_A(D)+f_Bp_B(D).
+\end{equation}
+
+Bayes' theorem gives
+\begin{equation}
+    \boxed{
+    P(B\mid D)
+    =
+    \frac{
+    f_Bp_B(D)
+    }{
+    f_Ap_A(D)+f_Bp_B(D)
+    }.
+    }
+\end{equation}
+
+Similarly,
+\begin{equation}
+    P(A\mid D)=1-P(B\mid D).
+\end{equation}
+
+This posterior uses the full continuous radial distributions and therefore
+does not require an arbitrary hard threshold in $D$.
+
+If a hard threshold is desired, a simple rule is
+
+\begin{equation}
+    \text{select A if }D<D_{\rm cut},
+\end{equation}
+or
+\begin{equation}
+    \text{select B if }D>D_{\rm cut}.
+\end{equation}
+
+\section{Completeness and contamination}
+
+For population A, using $D<D_{\rm cut}$,
+\begin{equation}
+    {\rm completeness}_A(D_{\rm cut})
+    =
+    P(D<D_{\rm cut}\mid A).
+\end{equation}
+
+If $F_A$ and $F_B$ are the conditional CDFs,
+\begin{equation}
+    F_A(D)=\int_0^D p_A(t)\,dt,
+    \qquad
+    F_B(D)=\int_0^D p_B(t)\,dt,
+\end{equation}
+then
+\begin{equation}
+    \boxed{
+    {\rm completeness}_A=F_A(D_{\rm cut})
+    }.
+\end{equation}
+
+The contamination among objects selected as A is
+\begin{equation}
+    \boxed{
+    {\rm contamination}_A
+    =
+    \frac{
+    f_BF_B(D_{\rm cut})
+    }{
+    f_AF_A(D_{\rm cut})
+    +f_BF_B(D_{\rm cut})
+    }.
+    }
+\end{equation}
+
+For population B, using $D>D_{\rm cut}$,
+\begin{equation}
+    \boxed{
+    {\rm completeness}_B
+    =
+    1-F_B(D_{\rm cut})
+    } ,
+\end{equation}
+and
+\begin{equation}
+    \boxed{
+    {\rm contamination}_B
+    =
+    \frac{
+    f_A[1-F_A(D_{\rm cut})]
+    }{
+    f_A[1-F_A(D_{\rm cut})]
+    +f_B[1-F_B(D_{\rm cut})]
+    }.
+    }
+\end{equation}
+
+These equations generate the theoretical contamination--completeness
+curve.  The same quantities can be estimated empirically from a simulated
+sample using the known population labels.
+
+\section{Interpretation of ``sigma'' in multiple dimensions}
+
+For independent $N(0,\sigma^2)$ coordinates, it is meaningful to define
+\begin{equation}
+    D=
+    \frac{\sqrt{\sum_i x_i^2}}{\sigma}.
+\end{equation}
+This is a radial distance measured in units of the one-dimensional coordinate
+dispersion $\sigma$.
+
+Thus one may describe a point as being ``$D$ sigma from the origin,'' provided
+the multidimensional meaning is made explicit.  However, the tail probability
+is dimension-dependent:
+\begin{equation}
+    P(D>d)
+    =
+    P(\chi^2_N>d^2).
+\end{equation}
+
+Therefore a value such as $D=3.5$ does not have the same statistical
+significance for different $N$.  In particular, typical Gaussian points have
+$D$ of order $\sqrt{N}$ rather than of order unity.
+
+\section{Summary}
+
+The principal cases are summarized as follows:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Quantity & Assumptions & Distribution\\
+\midrule
+$|x|/\sigma$ &
+$x\sim N(0,\sigma^2)$ &
+$\chi_1$ (half-normal)\\[3pt]
+
+$x^2/\sigma^2$ &
+$x\sim N(0,\sigma^2)$ &
+$\chi^2_1$\\[3pt]
+
+$D/\sigma$ &
+$N$ independent $N(0,\sigma^2)$ variables &
+$\chi_N$\\[3pt]
+
+$D^2/\sigma^2$ &
+$N$ independent $N(0,\sigma^2)$ variables &
+$\chi^2_N$\\[3pt]
+
+$D/\sigma$ &
+$N(\bm{\mu},\sigma^2\bm I)$ &
+noncentral $\chi_N$\\[3pt]
+
+$D^2/\sigma^2$ &
+$N(\bm{\mu},\sigma^2\bm I)$ &
+noncentral $\chi^2_N$\\[3pt]
+
+$D^2$ &
+general correlated Gaussian &
+generalized noncentral $\chi^2$\\[3pt]
+
+$D$ &
+A/B mixture &
+mixture of radial PDFs\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The central conceptual point is that $D$ is the radial coordinate while
+$Q=D^2$ is the associated quadratic form.  Isotropic zero-mean Gaussian
+coordinates give the familiar $\chi$ and $\chi^2$ distributions.  A nonzero
+mean produces noncentral versions, correlations and unequal variances produce
+generalized quadratic forms, and a mixture of populations produces a mixture
+of the corresponding radial PDFs.
+
+\end{document}

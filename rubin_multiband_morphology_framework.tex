@@ -1,0 +1,493 @@
+% !TEX program = pdflatex
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,bm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\newcommand{\dm}{\mathrm{dm}}
+\newcommand{\ps}{p_{\rm S}}
+\newcommand{\punr}{p_{\rm unr}}
+\newcommand{\pres}{p_{\rm res}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\LN}{\mathrm{LogNormal}}
+
+\title{A Pedagogical Framework for Multi-Band\
+Star--Galaxy Separation in Rubin Imaging}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We develop a practical probabilistic framework for recognizing resolved
+sources in Vera C. Rubin Observatory imaging using the difference between
+PSF and model magnitudes, denoted by $\dm$. In a single band, the observed
+$\dm$ distribution is modeled as a highly imbalanced mixture of an
+approximately Gaussian unresolved population and a resolved population
+represented empirically by a small mixture of log-normal components. This
+mixture gives a direct probability that a source is unresolved, as well as
+predictions for completeness and contamination.
+
+The multi-band problem is more subtle because the $\dm$ distribution depends
+strongly on apparent magnitude, sky position, image depth, and signal-to-noise
+ratio. Galaxy morphology is also wavelength dependent, so a decisive signal
+of resolved structure in one band should not automatically be diluted by
+many bands in which the source is consistent with an unresolved PSF. We
+therefore combine the multi-band morphology measurements first, through a
+radial statistic $D$, and then infer the final unresolved probability.
+For ideal independent Gaussian unresolved measurements, $D^2$ follows a
+$\chi^2$ distribution and $D$ follows a chi distribution. This result
+motivates a two-component model for the observed $D$ distribution.
+\end{abstract}
+
+\section{Introduction}
+
+A central problem in Rubin imaging is to determine whether a detected source
+is morphologically unresolved or resolved. The direct observable is not
+necessarily a physical label such as ``star'' or ``galaxy'', but the degree
+to which the source image differs from the local point-spread function (PSF).
+A particularly useful one-dimensional summary is the difference between a
+PSF magnitude and a model magnitude,
+\begin{equation}
+    \boxed{\dm \equiv m_{\rm PSF}-m_{\rm model}.}
+\end{equation}
+For an ideal unresolved source the two magnitudes agree, so $\dm$ is close
+to zero. Resolved structure produces a systematic offset. The precise model
+magnitude definition can be adapted to the Rubin data product being studied;
+the statistical argument below depends on the measured morphology statistic,
+not on that implementation detail.
+
+\section{Single-band $\dm$ distribution}
+
+For a fixed band, magnitude interval, and sky region, model the observed
+probability density as a two-component mixture,
+\begin{equation}
+ p(\dm)=f_{\rm unr}p_{\rm unr}(\dm)+f_{\rm res}p_{\rm res}(\dm),
+ \qquad f_{\rm unr}+f_{\rm res}=1.
+\end{equation}
+The unresolved component is approximately Gaussian,
+\begin{equation}
+ p_{\rm unr}(\dm)=\frac{1}{\sqrt{2\pi}s_{\rm unr}}
+ \exp\left[-\frac{(\dm-\mu_{\rm unr})^2}{2s_{\rm unr}^2}\right],
+\end{equation}
+with $\mu_{\rm unr}\simeq0$. The resolved component is broader and skewed;
+a useful empirical description is a small mixture of log-normal components,
+\begin{equation}
+ p_{\rm res}(\dm)=\sum_{k=1}^{K}w_k\,\LN(\dm\mid\mu_k,\sigma_k),
+ \qquad \sum_k w_k=1.
+\end{equation}
+
+The mixture is often strongly imbalanced. It is important not to think of
+the resolved component as a tiny contamination of a dominant unresolved
+sample. In regimes relevant for Rubin morphology work, the resolved component
+can outnumber the unresolved component by roughly $30:1$,
+\begin{equation}
+ \frac{f_{\rm res}}{f_{\rm unr}}\sim30.
+\end{equation}
+Even a small resolved tail under the narrow unresolved peak can therefore
+contain many objects.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[->] (0,0)--(8,0) node[right] {$\dm$};
+\draw[->] (0,0)--(0,4) node[above] {density};
+\draw[thick] plot[smooth] coordinates {(0.15,.03)(.35,.12)(.55,.55)(.75,2.2)(.95,3.6)(1.15,2.0)(1.35,.48)(1.55,.12)(1.8,.03)};
+\draw[thick,dashed] plot[smooth] coordinates {(1,.01)(1.5,.03)(2,.08)(2.5,.32)(3,.75)(3.5,1.2)(4,1.55)(4.5,1.75)(5,1.5)(5.5,1.05)(6,.62)(6.5,.28)(7,.09)(7.5,.02)};
+\node at (1,3.9) {unresolved};
+\node at (4.5,2.1) {resolved};
+\end{tikzpicture}
+\caption{Schematic single-band $\dm$ distribution. The unresolved component is
+narrow and approximately Gaussian; the resolved component can be represented
+by a small mixture of log-normal distributions. Replace this sketch by a
+measured Rubin histogram.}
+\label{fig:singleband}
+\end{figure}
+
+\section{From the single-band mixture to $p_{\rm S}$}
+
+Once the mixture has been fitted, Bayes' theorem gives the probability that
+a source is unresolved,
+\begin{equation}
+ \boxed{\ps(\dm)=P({\rm unr}\mid\dm)=
+ \frac{f_{\rm unr}p_{\rm unr}(\dm)}
+ {f_{\rm unr}p_{\rm unr}(\dm)+f_{\rm res}p_{\rm res}(\dm)}}.
+\end{equation}
+The same model predicts the performance of a hard threshold. If
+$\dm<\dm_{\rm cut}$ is classified as unresolved,
+\begin{equation}
+ C_{\rm unr}=P(\dm<\dm_{\rm cut}\mid{\rm unr}),
+\end{equation}
+and
+\begin{equation}
+ {\rm Contam}_{\rm unr}=
+ \frac{f_{\rm res}F_{\rm res}(\dm_{\rm cut})}
+ {f_{\rm unr}F_{\rm unr}(\dm_{\rm cut})+f_{\rm res}F_{\rm res}(\dm_{\rm cut})}.
+\end{equation}
+
+\subsection{Validation with HST labels}
+
+High-resolution HST imaging provides a valuable external reference. Its
+labels can be used to test the model-derived completeness and contamination,
+but they are not a perfect truth table for Rubin morphology. Some HST stars
+can appear resolved in Rubin, for example quasars or close binaries with
+non-stellar colors or complex image structure. Conversely, an HST galaxy can
+remain unresolved in Rubin because its intrinsic structure is smeared by
+ground-based seeing and measured at finite signal-to-noise.
+
+Thus disagreements between HST labels and Rubin morphology are scientifically
+interesting and should not automatically be interpreted as failures of either
+catalog.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=1.5cm, every node/.style={draw,rounded corners,align=center,minimum width=3cm}]
+\node (hst) {HST morphology\\high resolution};
+\node (rubin) [right=of hst] {Rubin $\dm$\\seeing + finite S/N};
+\node (obs) [right=of rubin] {comparison};
+\draw[-{Latex}] (hst)--(rubin);
+\draw[-{Latex}] (rubin)--(obs);
+\end{tikzpicture}
+\caption{Why HST-based labels are a powerful but imperfect reference for Rubin
+unresolved/resolved morphology. Replace with an illustrative pair of HST and
+Rubin cutouts.}
+\label{fig:hst}
+\end{figure}
+
+\section{The multi-band problem}
+
+The six-band morphology vector is
+\begin{equation}
+ \vect{\dm}=(\dm_u,\dm_g,\dm_r,\dm_i,\dm_z,\dm_y).
+\end{equation}
+Its distribution is not universal. It changes with apparent magnitude,
+\begin{equation}
+ p(\vect{\dm})=p(\vect{\dm}\mid m),
+\end{equation}
+and strongly with sky position because the stellar content of the Milky Way
+changes across the sky. It also depends on image depth and source signal-to-
+noise ratio. A more complete schematic dependence is therefore
+\begin{equation}
+ p(\vect{\dm})=p(\vect{\dm}\mid m,\ell,b,\mathrm{depth},S/N,\ldots).
+\end{equation}
+
+There is an additional astrophysical complication. Galaxy morphology is
+wavelength dependent: different bands emphasize different stellar populations,
+dust distributions, star-forming regions, bulges, and disks. Consequently a
+galaxy can show strong resolved structure in one band while being close to a
+PSF in another. A decisive measurement in one band should therefore not
+necessarily be diluted by several bands with weak or absent evidence.
+
+This motivates a latent-variable picture,
+\begin{equation}
+ \vect{\dm}\longleftarrow\vect{L}\longrightarrow
+ \{\text{band-dependent morphology, color, and S/N}\},
+\end{equation}
+where $\vect{L}$ denotes underlying source-level structural properties.
+The six observed measurements are correlated projections of this latent
+structure rather than six independent measurements of one scalar size.
+
+We explored a Gaussian-copula construction for combining band-by-band
+probabilities, but it did not provide a satisfactory description of the
+behavior required here. We therefore adopt a different ansatz: first combine
+the measured $\dm$ values across bands into a single statistic, and then derive
+the final unresolved probability from its distribution.
+
+\section{Standardized multi-band distance}
+
+For unresolved sources we approximate the multi-band vector locally as a
+multivariate Gaussian,
+\begin{equation}
+ \vect{\dm}_{\rm unr}\sim\N_N(\vect{\mu}_{\rm unr},\vect{\Sigma}_{\rm unr}).
+\end{equation}
+The relevant object is the \emph{covariance matrix}, not merely the
+correlation matrix. After standardizing each band,
+\begin{equation}
+ D_i=\frac{\dm_i-\mu_{{\rm unr},i}}{s_{{\rm unr},i}},
+\end{equation}
+the covariance matrix of the standardized vector is the correlation matrix.
+If the unresolved measurements can be treated as uncorrelated,
+\begin{equation}
+ {\rm Cov}(D_i,D_j)=\delta_{ij}.
+\end{equation}
+The radial statistic is then
+\begin{equation}
+ \boxed{D=\left(\sum_{i=1}^N D_i^2\right)^{1/2}}
+ =\left[\sum_{i=1}^N\left(\frac{\dm_i-\mu_{{\rm unr},i}}
+ {s_{{\rm unr},i}}\right)^2\right]^{1/2}.
+\end{equation}
+The bands may be all of $ugrizy$ or any subset of $N$ usable bands.
+
+\subsection{Ideal unresolved distribution}
+
+If $D_i$ are independent $N(0,1)$ variables,
+\begin{equation}
+ \boxed{D^2\sim\chi^2_N},
+ \qquad
+ \boxed{D\sim\chi_N}.
+\end{equation}
+The chi PDF is
+\begin{equation}
+ p_{\rm unr}(D)=\frac{2^{1-N/2}}{\Gamma(N/2)}D^{N-1}e^{-D^2/2},\qquad D\ge0.
+\end{equation}
+Thus the factor $D^{N-1}$ is the volume element in $N$-dimensional space.
+A useful warning is that a typical point does not have $D\sim1$ for large
+$N$; rather $D$ is of order $\sqrt{N}$.
+
+\section{Resolved population in multi-band space}
+
+Suppose, schematically, that the resolved marginal in each band is represented
+by a log-normal distribution,
+\begin{equation}
+ \dm_i\mid{\rm res}\sim\LN(\mu_i,\sigma_i),
+\end{equation}
+while the inter-band correlations are strong,
+\begin{equation}
+ \rho_{ij}={\rm Corr}(\dm_i,\dm_j)\gtrsim0.9.
+\end{equation}
+Such strong correlations are physically plausible because the same underlying
+source structure contributes to all bands, even though the detailed morphology
+is wavelength dependent.
+
+There is generally no simple named distribution for
+$D=\sqrt{\sum_i\dm_i^2}$ when the components are correlated log-normal
+variables. The log-normal transformation is nonlinear, and unequal scales
+and strong covariance further complicate the radial distribution.
+
+\subsection{Gaussian benchmark: noncentral chi}
+
+The corresponding Gaussian benchmark is useful. Let
+\begin{equation}
+ \vect{D}\sim\N_N(\vect{\eta},\vect{\Sigma}).
+\end{equation}
+If $\vect{\Sigma}=\vect{I}$, then
+\begin{equation}
+ D^2\sim\chi'^2_N(\lambda^2),
+ \qquad
+ D\sim\chi_N(\lambda),
+\end{equation}
+with
+\begin{equation}
+ \lambda^2=\|\vect{\eta}\|^2.
+\end{equation}
+If $\vect{\Sigma}$ is not isotropic, diagonalization gives
+\begin{equation}
+ \vect{\Sigma}=\vect{U}\,{m diag}(\lambda_1,\ldots,\lambda_N)\vect{U}^{T},
+\end{equation}
+and, writing $\vect{m}=\vect{U}^{T}\vect{\eta}$,
+\begin{equation}
+ D^2=\sum_{i=1}^{N}\lambda_i
+ \left(Z_i+\frac{m_i}{\sqrt{\lambda_i}}\right)^2,
+ \qquad Z_i\sim N(0,1)\ \mathrm{independent},
+\end{equation}
+which is a generalized noncentral $\chi^2$ quadratic form.
+
+The log-normal resolved model is therefore not the theoretical replacement
+for the noncentral chi distribution; rather, the noncentral chi is a useful
+analytic benchmark, while a small log-normal mixture provides a practical
+empirical description of the actual resolved $D$ distribution.
+
+\section{A two-component model for the multi-band $D$ distribution}
+
+We model the observed radial distribution as
+\begin{equation}
+ \boxed{p(D)=f_{\rm unr}p_{\rm unr}(D)+f_{\rm res}p_{\rm res}(D)}.
+\end{equation}
+
+\subsection{Step 1: low-$D$ fit}
+
+Motivated by the ideal unresolved chi distribution, we first fit the low-$D$
+region with
+\begin{equation}
+ \boxed{f(D)=C D^a e^{-bD^2}}.
+\end{equation}
+We use the practical cutoff
+\begin{equation}
+ \boxed{D_{\rm cutoff}=2\sqrt{N-1}}.
+\end{equation}
+For $N=2$ this gives $D_{\rm cutoff}=2$. The precise cutoff is a practical
+choice intended to restrict the fit to the region dominated by unresolved
+sources.
+
+For the ideal Gaussian case,
+\begin{equation}
+ \boxed{a=N-1,\qquad b=0.5.}
+\end{equation}
+Thus the first fit is an important sanity check: $a\simeq N-1$ and $b\simeq0.5$.
+Departures can signal residual correlations, incorrect standardization,
+non-Gaussian measurement errors, depth-dependent effects, or resolved-source
+leakage into the fitting interval.
+
+\subsection{Step 2: full $D$ distribution}
+
+For the second stage, retain the unresolved component in the form
+\begin{equation}
+ \boxed{f_{\rm unr}(D)=C_{\rm unr}D^a e^{-bD^2}},
+\end{equation}
+where $a$ and $b$ are fixed to the values found in Step 1 and
+$C_{\rm unr}$ is a free amplitude. The resolved component is represented by
+a small log-normal mixture,
+\begin{equation}
+ f_{\rm res}(D)=\sum_{k=1}^{K}A_k\,\LN(D\mid\mu_k,\sigma_k).
+\end{equation}
+Equivalently, one may use normalized component PDFs with explicit mixture
+fractions. The latter formulation is particularly useful for interpreting
+$P({\rm unr}\mid D)$.
+
+The full model therefore becomes
+\begin{equation}
+ p(D)=f_{\rm unr}p_{\rm unr}(D)+f_{\rm res}
+ \sum_{k=1}^{K}w_k\LN(D\mid\mu_k,\sigma_k).
+\end{equation}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[->] (0,0)--(8,0) node[right] {$D$};
+\draw[->] (0,0)--(0,4) node[above] {density};
+\draw[thick] plot[smooth] coordinates {(0,.02)(.4,.3)(.8,1.3)(1.2,2.6)(1.6,3.0)(2,.9)(2.5,.15)(3,.03)};
+\draw[thick,dashed] plot[smooth] coordinates {(0,.0)(2,.0)(3,.02)(4,.12)(5,.7)(5.7,1.8)(6.2,2.7)(6.7,2.0)(7.2,.8)(7.8,.18)};
+\draw[thick,dot-dash] plot[smooth] coordinates {(0,.02)(.5,.3)(1,1.0)(1.5,2.0)(2,1.2)(3,.3)(4,.12)(5,.8)(6,2.2)(7.0,1.0)(8,.18)};
+\node at (1.4,3.5) {unresolved};
+\node at (6.2,3.3) {resolved mixture};
+\node at (2.3,.65) {$D_{\rm cutoff}$};
+\draw[dotted] (2.3,0)--(2.3,2.0);
+\end{tikzpicture}
+\caption{Suggested multi-band $D$-distribution diagnostic. The first-stage fit
+uses only the low-$D$ region; the full fit then combines the constrained
+unresolved component with a flexible resolved component. Replace this sketch
+with a measured distribution and fitted curves.}
+\label{fig:Dmixture}
+\end{figure}
+
+\section{Probability of being unresolved}
+
+Once $p_{\rm unr}(D)$ and $p_{\rm res}(D)$ are known, the final probability is
+\begin{equation}
+ \boxed{P({\rm unr}\mid D)=
+ \frac{f_{\rm unr}p_{\rm unr}(D)}
+ {f_{\rm unr}p_{\rm unr}(D)+f_{\rm res}p_{\rm res}(D)}}.
+\end{equation}
+Similarly,
+\begin{equation}
+ P({\rm res}\mid D)=1-P({\rm unr}\mid D).
+\end{equation}
+This construction has the desired behavior that strong evidence in any one
+band can produce a large radial displacement without being forced to average
+away that evidence through several formally unresolved bands.
+
+\section{Completeness and contamination}
+
+For the classifier $D<D_{\rm cut}$, the unresolved completeness is
+\begin{equation}
+ C_{\rm unr}(D_{\rm cut})=\int_0^{D_{\rm cut}}p_{\rm unr}(D)\,\dd D,
+\end{equation}
+and the contamination is
+\begin{equation}
+ {\rm Contam}_{\rm unr}(D_{\rm cut})=
+ \frac{f_{\rm res}\int_0^{D_{\rm cut}}p_{\rm res}(D)\,\dd D}
+ {f_{\rm unr}\int_0^{D_{\rm cut}}p_{\rm unr}(D)\,\dd D+
+  f_{\rm res}\int_0^{D_{\rm cut}}p_{\rm res}(D)\,\dd D}.
+\end{equation}
+These theoretical curves should be compared with empirical curves derived
+from a labeled validation sample. In particular, the comparison can be made
+as contamination versus completeness and as contamination/completeness versus
+$D_{\rm cut}$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[->] (0,0)--(4,0) node[right] {completeness};
+\draw[->] (0,0)--(0,4) node[above] {contamination};
+\draw[thick] plot[smooth] coordinates {(.1,3.5)(.7,2.5)(1.5,1.5)(2.3,.8)(3.1,.35)(3.8,.1)};
+\begin{scope}[xshift=5cm]
+\draw[->] (0,0)--(4,0) node[right] {$D_{\rm cut}$};
+\draw[->] (0,0)--(0,4) node[above] {fraction};
+\draw[thick] plot[smooth] coordinates {(0,0)(.6,1.0)(1.2,2.0)(2,2.9)(3,3.6)(4,3.9)};
+\draw[thick,dashed] plot[smooth] coordinates {(0,.02)(.8,.03)(1.5,.08)(2.2,.2)(3,.8)(4,2.4)};
+\end{scope}
+\end{tikzpicture}
+\caption{Suggested performance figure: contamination versus completeness on the
+left, and completeness/contamination as functions of the radial threshold on
+the right. Replace the sketches with simulation and HST-validation curves.}
+\label{fig:performance}
+\end{figure}
+
+\section{Two-component interpretation at the object level}
+
+It is useful to distinguish this shared-label model from independent mixture
+assignments in each band. If the component membership of $x$ and $y$ were
+assigned independently, a two-component marginal model would generate four
+joint states,
+\begin{equation}
+ AA,\quad AB,\quad BA,\quad BB,
+\end{equation}
+with weights
+\begin{align}
+ w_{AA}&=(1-f_x)(1-f_y),\\
+ w_{AB}&=(1-f_x)f_y,\\
+ w_{BA}&=f_x(1-f_y),\\
+ w_{BB}&=f_xf_y.
+\end{align}
+The radial distribution would then be
+\begin{equation}
+ p(D)=w_{AA}p_{AA}(D)+w_{AB}p_{AB}(D)+w_{BA}p_{BA}(D)+w_{BB}p_{BB}(D).
+\end{equation}
+
+The model adopted here is instead object-based: an object is either A or B,
+and that label applies simultaneously to all bands. There are consequently
+only AA and BB states, with
+\begin{equation}
+ p(x,y)=f_Ap_{AA}(x,y)+f_Bp_{BB}(x,y),
+\end{equation}
+and hence
+\begin{equation}
+ p(D)=f_Ap_{AA}(D)+f_Bp_{BB}(D).
+\end{equation}
+This shared-label interpretation is especially natural when A and B
+represent physical source populations or latent classes.
+
+\section{Practical diagnostics}
+
+Several checks should accompany the final classifier:
+\begin{enumerate}
+\item The unresolved multi-band coordinates should be centered and scaled
+using the fitted unresolved means and standard deviations.
+\item The low-$D$ fit should give $a\simeq N-1$ and $b\simeq0.5$ in the ideal
+independent-Gaussian case.
+\item The covariance matrix should be examined explicitly. A diagonal
+covariance matrix is stronger than a diagonal correlation matrix; after unit
+standardization, the two statements become equivalent.
+\item The analysis should be repeated as a function of magnitude, sky position,
+and depth/S/N, since the morphology distribution is not stationary.
+\item HST validation should be interpreted with the known resolution and
+population differences in mind.
+\end{enumerate}
+
+\section{Conclusion}
+
+The framework can be summarized as
+\begin{align}
+ p(\dm)&=f_{\rm unr}p_{\rm unr}(\dm)+f_{\rm res}p_{\rm res}(\dm),\\
+ D&=\left[\sum_i\left(\frac{\dm_i-\mu_{{\rm unr},i}}
+ {s_{{\rm unr},i}}\right)^2\right]^{1/2},\\
+ D^2&\sim\chi^2_N \quad\text{for ideal unresolved sources},\\
+ p(D)&=f_{\rm unr}p_{\rm unr}(D)+f_{\rm res}p_{\rm res}(D),\\
+ P({\rm unr}\mid D)&=\frac{f_{\rm unr}p_{\rm unr}(D)}
+ {f_{\rm unr}p_{\rm unr}(D)+f_{\rm res}p_{\rm res}(D)}.
+\end{align}
+The central methodological choice is to combine multi-band morphology through
+the observed $\dm$ vector before computing the final probability. This keeps
+the evidence from individual bands available while respecting the strong
+correlations and wavelength dependence of galaxy morphology.
+
+\end{document}

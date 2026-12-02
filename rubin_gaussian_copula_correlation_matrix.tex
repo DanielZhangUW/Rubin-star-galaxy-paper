@@ -1,0 +1,693 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\geometry{margin=1in}
+
+\title{Gaussian-Copula Combination of Multi-Band Rubin Morphological Measurements}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Goal}
+
+The goal is to estimate cross-band correlations for Rubin measurements
+\[
+\bm{dm}=(dm_u,dm_g,dm_r,dm_i,dm_z,dm_y)
+\]
+using a large Rubin sample, while retaining the empirically fitted
+one-dimensional star and galaxy distributions
+\[
+f_{S,b}(dm),\qquad f_{G,b}(dm).
+\]
+
+The immediate objective is to estimate the Gaussian-copula correlation
+matrices.  Ultimately, separate matrices are desired for stars and galaxies,
+\[
+\mathbf R_S,\qquad \mathbf R_G.
+\]
+
+No SED information is used in this formulation.
+
+\section{1. Generic Gaussian-copula correlation matrix}
+
+If the only goal is to estimate the overall dependence between the six
+measurements, transform each marginal through its empirical CDF:
+\[
+u_b=F_b(dm_b),
+\]
+and then transform the uniform variable to a standard normal:
+\[
+z_b=\Phi^{-1}(u_b).
+\]
+
+The Gaussian-copula correlation matrix is then simply
+\[
+\boxed{
+R_{ij}=\operatorname{corr}(z_i,z_j).
+}
+\]
+
+For a sample with
+\[
+\texttt{dm.shape}=(N,6),
+\]
+with columns ordered as
+\[
+(u,g,r,i,z,y),
+\]
+the following Python code estimates the correlation matrix.
+
+\begin{verbatim}
+import numpy as np
+from scipy.stats import rankdata, norm
+
+
+def gaussian_copula_R(dm):
+    """
+    Estimate the Gaussian-copula correlation matrix from
+    a large sample of six-band dm measurements.
+
+    Parameters
+    ----------
+    dm : ndarray, shape (N, 6)
+        Columns are u, g, r, i, z, y.
+
+    Returns
+    -------
+    R : ndarray, shape (6, 6)
+        Gaussian-copula correlation matrix.
+
+    z : ndarray, shape (N, 6)
+        Gaussian-copula transformed data.
+    """
+
+    dm = np.asarray(dm, dtype=float)
+
+    if dm.ndim != 2 or dm.shape[1] != 6:
+        raise ValueError("dm must have shape (N, 6)")
+
+    N = len(dm)
+    z = np.zeros_like(dm)
+
+    for b in range(6):
+
+        ranks = rankdata(
+            dm[:, b],
+            method='average'
+        )
+
+        u = ranks / (N + 1.0)
+
+        z[:, b] = norm.ppf(u)
+
+    R = np.corrcoef(
+        z,
+        rowvar=False
+    )
+
+    return R, z
+\end{verbatim}
+
+This provides a useful first diagnostic of the overall cross-band
+dependence.
+
+\section{2. Why the overall correlation matrix is not enough}
+
+For the star--galaxy problem, the desired quantities are actually
+\[
+\boxed{\mathbf R_S}
+\]
+and
+\[
+\boxed{\mathbf R_G},
+\]
+because the correlations between bands can differ between stars and
+galaxies.
+
+The existing fitted one-dimensional distributions
+\[
+f_{S,b}(dm)
+\]
+and
+\[
+f_{G,b}(dm)
+\]
+can be used to construct class-specific Gaussian-copula coordinates.
+
+For class $C$, define
+\[
+F_{C,b}(dm)
+=
+\int_{-\infty}^{dm}
+f_{C,b}(t)\,dt.
+\]
+
+Then
+\[
+u_{C,b}=F_{C,b}(dm_b)
+\]
+and
+\[
+\boxed{
+z_{C,b}=\Phi^{-1}(u_{C,b}).
+}
+\]
+
+The transformed variables have standard-normal marginal distributions by
+construction.
+
+\section{3. Initial single-band galaxy probabilities}
+
+For a galaxy prior of 10:1,
+\[
+\frac{\pi_G}{\pi_S}=10,
+\]
+so
+\[
+\pi_G=\frac{10}{11},
+\qquad
+\pi_S=\frac{1}{11}.
+\]
+
+The single-band galaxy probability is
+\[
+p_{G,b}
+=
+\frac{
+\pi_G f_{G,b}(dm_b)
+}{
+\pi_S f_{S,b}(dm_b)
++
+\pi_G f_{G,b}(dm_b)
+}.
+\]
+
+The following code computes the six single-band galaxy probabilities.
+
+\begin{verbatim}
+import numpy as np
+
+
+def single_band_pG(
+    dm,
+    dm_grid,
+    fS,
+    fG,
+    priorG=10/11
+):
+
+    priorS = 1.0 - priorG
+
+    N = len(dm[0])
+    pG = np.zeros((N, 6))
+
+    for b in range(6):
+
+        fs = np.interp(
+            dm[b],
+            dm_grid[b],
+            fS[b],
+            left=0.0,
+            right=0.0
+        )
+
+        fg = np.interp(
+            dm[b],
+            dm_grid[b],
+            fG[b],
+            left=0.0,
+            right=0.0
+        )
+
+        numerator = priorG * fg
+
+        denominator = (
+            priorS * fs +
+            priorG * fg
+        )
+
+        pG[:, b] = numerator / np.maximum(
+            denominator,
+            1e-300
+        )
+
+    return pG
+\end{verbatim}
+
+\section{4. Constructing the Gaussian-copula coordinates}
+
+The CDF of each fitted PDF can be calculated numerically.
+
+\begin{verbatim}
+from scipy.integrate import cumulative_trapezoid
+
+
+def make_cdf(dm_grid, pdf):
+
+    pdf = np.maximum(
+        pdf,
+        0.0
+    )
+
+    cdf = np.zeros(
+        len(dm_grid)
+    )
+
+    cdf[1:] = cumulative_trapezoid(
+        pdf,
+        dm_grid
+    )
+
+    cdf /= cdf[-1]
+
+    return np.clip(
+        cdf,
+        1e-8,
+        1.0 - 1e-8
+    )
+\end{verbatim}
+
+The transformation to Gaussian coordinates is then
+
+\begin{verbatim}
+from scipy.special import ndtri
+
+
+def transform_to_gaussian(
+    dm,
+    dm_grid,
+    f
+):
+
+    N = len(dm[0])
+
+    z = np.zeros(
+        (N, 6)
+    )
+
+    for b in range(6):
+
+        cdf = make_cdf(
+            dm_grid[b],
+            f[b]
+        )
+
+        u = np.interp(
+            dm[:, b],
+            dm_grid[b],
+            cdf,
+            left=1e-8,
+            right=1.0 - 1e-8
+        )
+
+        z[:, b] = ndtri(u)
+
+    return z
+\end{verbatim}
+
+The two class-specific transformations are
+
+\begin{verbatim}
+zS = transform_to_gaussian(
+    dm,
+    dm_grid,
+    fS
+)
+
+zG = transform_to_gaussian(
+    dm,
+    dm_grid,
+    fG
+)
+\end{verbatim}
+
+Thus each object has two possible sets of Gaussian-copula coordinates:
+one under the star model and one under the galaxy model.
+
+\section{5. Weighted correlation matrices}
+
+Given a set of soft membership probabilities, the correlation matrix can
+be estimated using weighted covariance.
+
+\begin{verbatim}
+def weighted_corr(z, weights):
+
+    weights = np.asarray(
+        weights
+    )
+
+    weights = weights / np.sum(
+        weights
+    )
+
+    mean = np.sum(
+        z * weights[:, None],
+        axis=0
+    )
+
+    dz = z - mean
+
+    cov = (
+        dz.T @
+        (dz * weights[:, None])
+    )
+
+    std = np.sqrt(
+        np.diag(cov)
+    )
+
+    R = cov / np.outer(
+        std,
+        std
+    )
+
+    return R
+\end{verbatim}
+
+An initial estimate can be obtained by first using the independent-band
+model to calculate a combined galaxy probability.
+
+\begin{verbatim}
+def initial_pG(
+    dm,
+    dm_grid,
+    fS,
+    fG,
+    priorG=10/11,
+    floor=1e-12
+):
+
+    priorS = 1.0 - priorG
+
+    N = len(dm[0])
+
+    logLS = np.zeros(N)
+    logLG = np.zeros(N)
+
+    for b in range(6):
+
+        fs = np.interp(
+            dm[b],
+            dm_grid[b],
+            fS[b],
+            left=floor,
+            right=floor
+        )
+
+        fg = np.interp(
+            dm[b],
+            dm_grid[b],
+            fG[b],
+            left=floor,
+            right=floor
+        )
+
+        logLS += np.log(
+            np.maximum(fs, floor)
+        )
+
+        logLG += np.log(
+            np.maximum(fg, floor)
+        )
+
+    logoddsG = (
+        np.log(priorG / priorS)
+        + logLG
+        - logLS
+    )
+
+    pG = np.empty(N)
+
+    positive = logoddsG >= 0
+
+    pG[positive] = (
+        1.0 /
+        (1.0 + np.exp(-logoddsG[positive]))
+    )
+
+    e = np.exp(
+        logoddsG[~positive]
+    )
+
+    pG[~positive] = (
+        e / (1.0 + e)
+    )
+
+    return pG
+\end{verbatim}
+
+Then
+
+\begin{verbatim}
+pG = initial_pG(
+    dm,
+    dm_grid,
+    fS,
+    fG,
+    priorG=10/11
+)
+
+R_G = weighted_corr(
+    zG,
+    pG
+)
+
+R_S = weighted_corr(
+    zS,
+    1.0 - pG
+)
+\end{verbatim}
+
+The resulting matrices are
+
+\begin{verbatim}
+print("R_G")
+print(R_G)
+
+print("R_S")
+print(R_S)
+\end{verbatim}
+
+These are initial estimates, not yet the final maximum-likelihood
+correlation matrices.
+
+\section{6. EM iteration}
+
+The natural next step is an iterative procedure:
+\[
+p_G
+\longrightarrow
+R_G,R_S
+\longrightarrow
+P(\bm{dm}\mid G),P(\bm{dm}\mid S)
+\longrightarrow
+p_G
+\longrightarrow\cdots
+\]
+
+This has the structure of an expectation-maximization procedure.
+
+\subsection{Initialization}
+
+Start with the independent-band model to obtain
+\[
+p_{G,i}.
+\]
+
+\subsection{M-step}
+
+Use these probabilities as soft membership weights to estimate
+\[
+\mathbf R_G
+\]
+and
+\[
+\mathbf R_S.
+\]
+
+\subsection{E-step}
+
+Use the resulting Gaussian-copula joint likelihoods to calculate new
+posterior galaxy probabilities
+\[
+p_G=P(G\mid\bm{dm}).
+\]
+
+Repeat until the correlation matrices and posterior probabilities converge.
+
+\section{7. Gaussian-copula joint likelihood}
+
+For class $C$, the joint likelihood is
+\[
+P(\bm{dm}\mid C)
+=
+c_C(\bm u_C)
+\prod_b f_{C,b}(dm_b),
+\]
+where
+\[
+c_C(\bm u_C)
+=
+|\mathbf R_C|^{-1/2}
+\exp\left[
+-\frac12
+\bm z_C^T
+(\mathbf R_C^{-1}-\mathbf I)
+\bm z_C
+\right].
+\]
+
+Therefore,
+\[
+\log P(\bm{dm}\mid C)
+=
+\sum_b\log f_{C,b}(dm_b)
+-\frac12\log|\mathbf R_C|
+-\frac12
+\bm z_C^T
+(\mathbf R_C^{-1}-\mathbf I)
+\bm z_C.
+\]
+
+The final posterior is
+\[
+P(S\mid\bm{dm})
+=
+\frac{
+\pi_S P(\bm{dm}\mid S)
+}{
+\pi_S P(\bm{dm}\mid S)
++
+\pi_G P(\bm{dm}\mid G)
+}.
+\]
+
+For the 10:1 galaxy prior,
+\[
+\frac{\pi_G}{\pi_S}=10.
+\]
+
+\section{8. Magnitude dependence}
+
+In the actual Rubin application, the fitted distributions depend on
+magnitude bin.  The more general transformation is therefore
+\[
+F_{C,b}(dm\mid m_b)
+=
+\int_{-\infty}^{dm}
+f_{C,b}(t\mid m_b)\,dt.
+\]
+
+Thus the production implementation should use the appropriate magnitude
+bin for every object and band.
+
+The desired data structure is conceptually
+
+\begin{verbatim}
+dm[N, 6]
+mag[N, 6]
+
+        |
+        v
+
+fS[b][mag_bin](dm)
+fG[b][mag_bin](dm)
+
+        |
+        v
+
+zS[N, 6], zG[N, 6]
+
+        |
+        v
+
+EM iteration
+
+        |
+        v
+
+R_S, R_G
+\end{verbatim}
+
+This is preferable to assuming one $f_S$ and one $f_G$ distribution per
+band over the entire magnitude range.
+
+\section{9. Interpretation}
+
+The important point is that the Gaussian copula does not artificially
+change the meaning of a single-band probability.  Instead, it changes the
+assumption about how information from different bands should be combined.
+
+The independent model assumes that
+\[
+P(\bm{dm}\mid C)
+=
+\prod_b f_{C,b}(dm_b).
+\]
+
+The copula model allows
+\[
+P(\bm{dm}\mid C)
+\neq
+\prod_b f_{C,b}(dm_b)
+\]
+because the six measurements are correlated.
+
+Thus five nearly unresolved measurements can be partly redundant, while one
+strongly resolved measurement can provide substantial additional evidence.
+
+\section{10. Important practical issue}
+
+The six one-dimensional marginal distributions do not uniquely determine
+the six-dimensional joint distribution.  The correlation matrices contain
+additional information that must be estimated from the Rubin multi-band
+sample.
+
+The proposed workflow is therefore
+
+\[
+\boxed{
+\text{one-band mixture fits}
+\rightarrow
+\text{fixed marginal PDFs}
+\rightarrow
+\text{Rubin six-band data}
+\rightarrow
+\text{fit }R_S,R_G
+\rightarrow
+\text{joint classifier}
+}
+\]
+
+with HST used only for external validation and calibration.
+
+\section{11. Recommended next step}
+
+The code above is sufficient to obtain an initial $R_S$ and $R_G$.  For the
+production analysis, the next step is to implement the complete EM iteration
+with:
+
+\begin{enumerate}
+    \item magnitude-dependent $f_{S,b}$ and $f_{G,b}$;
+    \item CDF transformations performed separately in each magnitude bin;
+    \item positive-definite constraints on $R_S$ and $R_G$;
+    \item Gaussian-copula joint likelihoods in the E-step;
+    \item convergence tests for both posterior probabilities and correlation
+          matrices.
+\end{enumerate}
+
+This gives a fully unsupervised Rubin-based approach.  HST can then be used
+only to test whether the resulting probabilities are calibrated and whether
+the correlated model improves star--galaxy separation relative to the
+independent-band model.
+
+\end{document}

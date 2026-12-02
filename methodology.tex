@@ -12,7 +12,7 @@ star-galaxy separation in the literature is available in SIL2020.
 
 \subsection{Which model magnitudes to use: CModel or  S\'{e}rsic?} 
 
-Motivated by the successful use of \(\Delta m \) based on CModel magnitudes in thousands to SDSS papers,
+Motivated by the successful use of \(\Delta m \) based on CModel magnitudes in thousands of SDSS papers,
 and the fact that \texttt{extendedness} listed in Rubin catalogs is also based on this type of model
 magnitudes, we initially considered this option, too. A performance comparison with 
 \texttt{griz\_model\_extendedness} parameter revealed that replacing CModel magnitudes by S\'{e}rsic
@@ -59,7 +59,7 @@ on CModel magnitudes, especially at the faint end of the sample.
 \begin{figure*}[!tb]
   \centering
      \includegraphics[width=\textwidth]{COSMOS1deg_Type_Fig08.pdf}
-     \caption{A comparison of contamination (see eq.~\ref{eq:complS} for definition) vs. completeness (see eq.~\ref{eq:contS})
+     \caption{A comparison of contamination (Eq.~\ref{eq:contS}) versus completeness (Eq.~\ref{eq:complS})
       curves for unresolved sources
       using two versions of the $r$-band $\dm$ based on Sersic and CModel fluxes, in different magnitude bins, as
       marked. Contamination and completeness are estimated using sources with HST labels. 
@@ -269,7 +269,7 @@ and Bayes factor is important later when combining multiple sources of classific
 
 Given the best-fit model for the data distribution in the $\Delta m$ vs. $m_{\mathrm{Sersic}}$
 plane, each object is assigned a probability that it is unresolved, $p_S$ (or resolved, with
-$p_G = 1 - p_S$). Given a chosen threshold for $p_S$, the sample can classified into two
+$p_G = 1 - p_S$). Given a chosen threshold for $p_S$, the sample can be classified into two
 classes, unresolved and resolved. Importantly, the best-fit model also predicts the class
 completeness and contamination for the chosen $p_S$ threshold because its two mixture
 components are properly normalized. 
@@ -410,8 +410,9 @@ shows good agreement of predicted sample completeness and contamination with the
      and galaxies separately. HST labels identify the training classes across the full COSMOS footprint
      in Steps~1 and~2 and provide the reference measurements in the middle and right columns.
      The middle-column model curves use the stellar fraction of the labeled reference sample.
-     For the Rubin prediction, Step~3 fits \(\omega_U(m)\) and the location and scale adjustments of \(R_1\) to
-     unlabeled Rubin measurements in the \(1^\circ\times1^\circ\) field. The right panels compare
+     For the Rubin prediction in distance space, Step~3 fits the location and scale of \(U\), the stellar fraction \(\omega_U(m)\),
+     the scale of \(R_1\), and the relative weight of \(R_1\) and \(R_2\) to the unlabeled Rubin measurements
+     in the \(1^\circ\times1^\circ\) field. The galaxy component locations are fixed. The right panels compare
      the predicted and HST-measured contamination--completeness curves. The two symbols mark the locations of $D_{griz} = 3$ (circles) and $D_{griz} = 5$ thresholds.} 
   \label{fig:multiband18}
 \end{figure*}
@@ -422,8 +423,8 @@ shows good agreement of predicted sample completeness and contamination with the
 \subsection{Using $D$ Metric-based Classification with Target Completeness or Contamination} 
 \label{sec:userCC} 
 
-Given a two-component mixture model for a $D$ distribution, we cannot not only predict class completeness
-and contamination but can choose one of them to be, for exampke, independent of magnitude. 
+Given a two-component mixture model for a $D$ distribution, we can't only predict class completeness
+and contamination but can choose one of them to be, for example, independent of magnitude. 
 We focus on stellar class and $D_{griz}$ because it gives the best performance.
 
 Figure~\ref{fig:fixed-target-completeness} shows variation of sample completeness and contamination
@@ -543,7 +544,7 @@ with some degradation at the very faint end, particularly at low completeness le
     (with $D_{griz}$ thresholds selected for 50\% and 20\% stellar completeness in the top and bottom rows, respectively), and then separated into stars (blue dots) and galaxies
     (red crosses) using HST labels, in two magnitude bins: $24\leq r<24.5$ (top) and $24.5\leq r<25$ (bottom).
     The brighter subsample contains 106 stars and 26 galaxies (19.7\% contamination).
-    The fainter subsample contains 53 stars and 18 galaxies (25.4\% contamination). Note that galaxies appear
+    The fainter subsample contains 53 stars and 21 galaxies (28.4\% contamination). Note that galaxies appear
     systematically bluer than stars, except for the $z-y$ color, which allows for improved color-based classification.}
   \label{fig:color-ccdiags}
 \end{figure*}
@@ -554,7 +555,7 @@ with some degradation at the very faint end, particularly at low completeness le
   \centering
   % this is copy of End-to-end-morphology-star-probability/v12/outputs/notebook/fig21_official_color.pdf 
   \includegraphics[width=0.9\textwidth,height=0.78\textheight,keepaspectratio]{COSMOS1deg_Type_Fig24.pdf}
-  \caption{The performance of color-aided multi-band $D$ classificators for stellar subsamples in two magnitude bins:
+  \caption{The performance of color-aided multi-band $D$ classifiers for stellar subsamples in two magnitude bins:
     $24\leq r<24.5$ (left) and $24.5\leq r<25$ (right), and for three color cuts: $g-r>0.3$ (top), $g-r>1.0$ (middle)
     and $r-i>0.8$ (bottom). In each panel, empirical contamination-completeness curves based on objects with HST
     classification labels are shown for $D_r$ and $D_{griz}$ with the indicated dereddened color cut. The gray curve shows $D_{griz}$ without a color cut. Completeness is relative to all reference stars in the bin before color selection. In the upper right panel, the color cut lowers contamination at both the 20\% and 50\% completeness targets.
@@ -566,7 +567,7 @@ with some degradation at the very faint end, particularly at low completeness le
 
 
 
-As shown in preceeding sections, the performance of morphological separation of unresolved and
+As shown in preceding sections, the performance of morphological separation of unresolved and
 resolved sources starts to rapidly deteriorate about 2 magnitudes brighter than the $5\sigma$
 limiting magnitude for point sources. Selection of unresolved objects is especially problematic
 because the sample is highly imbalanced at the faint end. At the same time, samples of faint stars
@@ -575,7 +576,7 @@ investigate if color selection can be used to decrease contamination without sig
 in completeness of such samples. 
  
 Figure~\ref{fig:color-ccdiags} compares color distributions of morphologically selected samples
-analyzed in preceeding sections. As evident, HST galaxies (misclassified as stars) appear
+analyzed in preceding sections. As evident, HST galaxies (misclassified as stars) appear
 systematically bluer than stars, except for the $z-y$ color. Therefore, selection based on bluer
 colors can result in improved classification.
 
@@ -590,17 +591,17 @@ but more effective at excluding galaxies.
 The top row of Figure~\ref{fig:color-performance} compares $D_{griz}$
 selections at the same stellar completeness, measured relative to all HST
 reference stars in each magnitude bin. For $24\leq r<24.5$, contamination
-at approximately 50\% completeness rises from 19.7\% without a color cut
-to 22.6\% with $(g-r)_0>0.3$. For $24.5\leq r<25$, the same cut reduces
-contamination from 25.4\% to 22.1\% when selecting 53 of 265 stars (20\%
+at approximately 50\% completeness falls from 19.7\% without a color cut
+to 18.5\% with $(g-r)_0>0.3$. For $24.5\leq r<25$, the same cut reduces
+contamination from 28.4\% to 24.3\% when selecting 53 of 265 stars (20\%
 completeness). At approximately 50\% completeness, the $D_{griz}$ threshold
-needed to recover 133 stars rises from 5.48 to 6.56 after the color cut.
-The number of selected galaxies falls from 161 to 127, reducing
-contamination from 54.8\% to 48.8\%.
+needed to recover 133 stars rises from 8.03 to 8.99 after the color cut.
+The number of selected galaxies falls from 126 to 110, reducing
+contamination from 48.6\% to 45.3\%.
 
 A stricter color cut can yield a cleaner sample at lower completeness.
 In the fainter bin, $(g-r)_0>1.0$ combined with a $D_{griz}$ threshold
-selects 53 stars and four galaxies, giving 7.0\% contamination at 20\%
+selects 53 stars and two galaxies, giving 3.6\% contamination at 20\%
 completeness. The color cut itself retains 151 of the 265 reference stars,
 so the maximum stellar completeness with this cut is 57.0\%.
 
@@ -627,11 +628,11 @@ separate ECDFS regions.
 
 Figure~\ref{fig:ecdfs-r-cc} compares the predicted and measured completeness
 and contamination. At \(p_{\mathrm S}>0.2\), the model predicts
-66.0\% completeness and 37.4\% contamination for
-\(24\leq r_{\mathrm{S\acute{e}rsic}}<24.5\), compared with 67.4\% and
-69.7\% measured. For \(24.5\leq r_{\mathrm{S\acute{e}rsic}}<25\),
-the predicted values are 45.5\% and 55.3\%, compared with 56.5\% and
-84.0\% measured. The model underestimates contamination in both bins.
+52.67\% completeness and 49.85\% contamination for
+\(24\leq r_{\mathrm{S\acute{e}rsic}}<24.5\), compared with 74.55\% and
+72.89\% measured. For \(24.5\leq r_{\mathrm{S\acute{e}rsic}}<25\),
+the predicted values are 30.21\% and 64.17\%, compared with 52.69\% and
+86.43\% measured. The model underestimates contamination in both bins.
 
 \begin{figure}[!hb]
   \centering

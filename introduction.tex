@@ -18,7 +18,7 @@ that many of the star-galaxy separation metrics in common use today, e.g., by Sl
 pipeline \citep{2002SPIE.4836..350L}, or SExtractor pipeline \citep{1996A&AS..117..393B}, are closely
 related both to each other, and to the Bayesian model odds ratio, first derived by \cite{1979AJ.....84.1526S}.
 SIL2020 quantified the scaling of various algorithms with the source noise properties and showed that the Bayesian model
-odds ratio achieves the best peformance. They also showed how to probabilistically combine multiple measurements,
+odds ratio achieves the best performance. They also showed how to probabilistically combine multiple measurements,
 either of the same type (e.g., subsequent exposures), or differing types (e.g., multiple bandpasses), or differing
 methodologies (e.g., morphological and color-based classification).
 
@@ -35,7 +35,7 @@ Rubin (\citealt{2026arXiv261022613O}), named \texttt{griz\_model\_extendedness},
 that uses best-fit Sersic model parameters and additionally corrects \(\Delta m \) information for
 noise and size effects (more details are available in the next section). 
 
-Although  \texttt{extendedness} was successfuly used in thousands of papers based on SDSS catalogs, this
+Although  \texttt{extendedness} was successfully used in thousands of papers based on SDSS catalogs, this
 approach is not optimal for LSST. As discussed in SIL2020, when the star-galaxy separation threshold is optimized
 at the faint, low signal-to-noise ratio (SNR) end of the data, the ability to recognize barely
 resolved objects at the bright end (such as close binary stars) is not fully exploited. 
@@ -43,7 +43,7 @@ Furthermore, the binary nature of \texttt{extendedness} parameter prevents optim
 different bands, as well as from other classification methods (e.g., based on colors, or other datasets). SIL2020 showed how
 to turn \(\Delta m \) into a probability distribution, which then allows proper probabilistic combination of multiple bands:
 with appropriately chosen priors for star-to-galaxy counts ratio, the posterior probability that a source is unresolved
-(or resolved) can be computed in a statistically sound way using Bayesian framwork. 
+(or resolved) can be computed in a statistically sound way using Bayesian framework. 
 
 The main goals of this paper are to implement the steps towards Bayesian star-galaxy separation outlined in SIL2020
 using Rubin's Data Preview 2 data and quantify its performance. We introduce our dataset in \S 2, and in \S 3 describe

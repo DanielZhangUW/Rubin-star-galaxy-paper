@@ -1,0 +1,552 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath}
+\DeclareMathOperator{\logit}{logit}
+
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\geometry{margin=1in}
+
+\title{Combining Star--Galaxy Probabilities from Multiple Rubin Bands}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Problem}
+
+For each Rubin band $b \in \{u,g,r,i,z,y\}$, suppose that a morphological
+parameter $dm$ is modeled using two components:
+
+\begin{itemize}
+    \item an unresolved component associated primarily with stars;
+    \item a resolved component associated primarily with galaxies.
+\end{itemize}
+
+The fitted distribution in a magnitude bin can be written as
+
+\begin{equation}
+f_b(dm)
+=
+\pi_{S,b} f_{S,b}(dm)
++
+\pi_{G,b} f_{G,b}(dm),
+\end{equation}
+
+where
+
+\begin{equation}
+\pi_{S,b}+\pi_{G,b}=1.
+\end{equation}
+
+Here $f_{S,b}(dm)$ and $f_{G,b}(dm)$ are the conditional probability
+densities of $dm$ for the two populations.
+
+\section{Normalization of the Component PDFs}
+
+The functions $f_{S,b}$ and $f_{G,b}$ are intended to be separately
+normalized probability densities:
+
+\begin{equation}
+\boxed{
+\int f_{S,b}(dm)\,d(dm)=1
+}
+\end{equation}
+
+and
+
+\begin{equation}
+\boxed{
+\int f_{G,b}(dm)\,d(dm)=1.
+}
+\end{equation}
+
+The total mixture distribution is also normalized:
+
+\begin{equation}
+\int f_b(dm)\,d(dm)=1.
+\end{equation}
+
+Indeed,
+
+\begin{align}
+\int f_b(dm)\,d(dm)
+&=
+\pi_{S,b}\int f_{S,b}(dm)\,d(dm)
++
+\pi_{G,b}\int f_{G,b}(dm)\,d(dm)
+\\
+&=
+\pi_{S,b}+\pi_{G,b}
+\\
+&=1.
+\end{align}
+
+Thus the three relevant quantities have the following normalization:
+
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+Quantity & Integral \\
+\midrule
+$f_{S,b}(dm)$ & $1$ \\
+$f_{G,b}(dm)$ & $1$ \\
+$f_b(dm)$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The relative numbers of stars and galaxies are represented by the
+mixture weights $\pi_{S,b}$ and $\pi_{G,b}$.
+
+\section{Single-Band Posterior Probability}
+
+For an observed value $dm_b$, the single-band probability of being a star is
+
+\begin{equation}
+p_{S,b}
+=
+\frac{
+\pi_{S,b}f_{S,b}(dm_b)
+}{
+\pi_{S,b}f_{S,b}(dm_b)
++
+\pi_{G,b}f_{G,b}(dm_b)
+}.
+\end{equation}
+
+Similarly,
+
+\begin{equation}
+p_{G,b}=1-p_{S,b}.
+\end{equation}
+
+The corresponding posterior odds are
+
+\begin{equation}
+\frac{1-p_{S,b}}{p_{S,b}}
+=
+\frac{\pi_{G,b}}{\pi_{S,b}}
+\frac{f_{G,b}(dm_b)}{f_{S,b}(dm_b)}.
+\end{equation}
+
+Therefore, the morphological Bayes factor supplied by band $b$ is
+
+\begin{equation}
+\boxed{
+BF_b
+=
+\frac{f_{G,b}(dm_b)}
+     {f_{S,b}(dm_b)}
+}
+\end{equation}
+
+and it can be recovered from the single-band posterior as
+
+\begin{equation}
+\boxed{
+BF_b
+=
+\frac{1-p_{S,b}}{p_{S,b}}
+\frac{\pi_{S,b}}{\pi_{G,b}}.
+}
+\end{equation}
+
+\section{Combining the Six Bands}
+
+If the six morphological measurements are conditionally independent
+given the true class, then
+
+\begin{equation}
+P(dm_u,\ldots,dm_y\mid G)
+=
+\prod_b f_{G,b}(dm_b)
+\end{equation}
+
+and
+
+\begin{equation}
+P(dm_u,\ldots,dm_y\mid S)
+=
+\prod_b f_{S,b}(dm_b).
+\end{equation}
+
+Consequently, the combined morphological Bayes factor is
+
+\begin{equation}
+BF_{\rm total}
+=
+\prod_b
+\frac{f_{G,b}(dm_b)}
+     {f_{S,b}(dm_b)}.
+\end{equation}
+
+It is numerically more convenient to work in logarithms:
+
+\begin{equation}
+\boxed{
+\log BF_{\rm total}
+=
+\sum_b
+\left[
+\log f_{G,b}(dm_b)
+-
+\log f_{S,b}(dm_b)
+\right].
+}
+\end{equation}
+
+This is fundamentally different from averaging the six values of
+$\logit(p_{S,b})$.
+
+\section{Applying a Final Population Prior}
+
+After combining the morphological evidence, a single population prior
+for the object is applied:
+
+\begin{equation}
+O_{G,\mathrm{prior}}
+=
+\frac{P(G)}{P(S)}.
+\end{equation}
+
+The final galaxy odds are
+
+\begin{equation}
+O_G
+=
+O_{G,\mathrm{prior}}BF_{\rm total}.
+\end{equation}
+
+The final star probability is therefore
+
+\begin{equation}
+\boxed{
+P(S)
+=
+\frac{1}
+{1+O_{G,\mathrm{prior}}BF_{\rm total}}
+}.
+\end{equation}
+
+Equivalently, defining
+
+\begin{equation}
+\log O_G
+=
+\log O_{G,\mathrm{prior}}
++
+\log BF_{\rm total},
+\end{equation}
+
+we have
+
+\begin{equation}
+P(S)
+=
+\frac{1}{1+\exp(\log O_G)}.
+\end{equation}
+
+\section{Why the Component PDFs Must Be Separately Normalized}
+
+The likelihood ratio
+
+\begin{equation}
+\frac{f_{G,b}(dm)}
+     {f_{S,b}(dm)}
+\end{equation}
+
+is a proper Bayes factor only when $f_{G,b}$ and $f_{S,b}$ are conditional
+densities, each normalized to unity.
+
+The mixture weights contain the population information:
+
+\begin{equation}
+\pi_{S,b}=P(S)
+\end{equation}
+
+and
+
+\begin{equation}
+\pi_{G,b}=P(G).
+\end{equation}
+
+Thus the total mixture is
+
+\begin{equation}
+f_b(dm)
+=
+\pi_{S,b}f_{S,b}(dm)
++
+\pi_{G,b}f_{G,b}(dm).
+\end{equation}
+
+The band-dependent population ratios should therefore not be multiplied
+together when combining bands.
+
+\section{Unnormalized Mixture Components}
+
+There is an important alternative convention.
+
+Suppose the fitted functions are not separately normalized PDFs, but instead
+are the actual mixture components including their amplitudes:
+
+\begin{equation}
+F_{S,b}(dm)
+=
+\pi_{S,b}f_{S,b}(dm)
+\end{equation}
+
+and
+
+\begin{equation}
+F_{G,b}(dm)
+=
+\pi_{G,b}f_{G,b}(dm).
+\end{equation}
+
+Then their integrals are
+
+\begin{equation}
+\int F_{S,b}(dm)\,d(dm)=\pi_{S,b}
+\end{equation}
+
+and
+
+\begin{equation}
+\int F_{G,b}(dm)\,d(dm)=\pi_{G,b}.
+\end{equation}
+
+In this convention,
+
+\begin{equation}
+F_b(dm)=F_{S,b}(dm)+F_{G,b}(dm)
+\end{equation}
+
+is normalized to unity, but the individual components are not.
+
+The single-band posterior can then be written directly as
+
+\begin{equation}
+\boxed{
+p_{S,b}
+=
+\frac{F_{S,b}(dm_b)}
+     {F_{S,b}(dm_b)+F_{G,b}(dm_b)}.
+}
+\end{equation}
+
+However, one must be careful not to treat $F_{S,b}$ and $F_{G,b}$ as
+conditional likelihoods when combining bands, because they already contain
+the band-specific population weights.
+
+\section{Implication for the Rubin Star--Galaxy Problem}
+
+The desired behavior is asymmetric.
+
+A galaxy may be unresolved in several bands but clearly resolved in one
+band. Therefore, a value such as
+
+\[
+p_S=0.1
+\]
+
+should potentially provide much stronger evidence for a galaxy than a value
+
+\[
+p_S=0.9
+\]
+
+provides for a star.
+
+This asymmetry is naturally represented by the likelihood ratio
+
+\begin{equation}
+\frac{f_{G,b}(dm)}
+     {f_{S,b}(dm)}.
+\end{equation}
+
+If unresolved galaxies are common, then a large value of $p_S$ may provide
+only weak evidence for a star. Conversely, if a particular resolved value of
+$dm$ is extremely unlikely for stars, it can provide very strong evidence
+for a galaxy.
+
+Thus there is no requirement that $p_S=0.1$ and $p_S=0.9$ represent
+symmetric pieces of evidence.
+
+\section{Python Implementation}
+
+For separately normalized component PDFs, the combination can be implemented
+as follows:
+
+\begin{verbatim}
+import numpy as np
+
+def combine_dm_probabilities(
+    dm,
+    dm_grid,
+    fS,
+    fG,
+    priorG=0.5,
+    floor=1e-12
+):
+
+    bands = ['u', 'g', 'r', 'i', 'z', 'y']
+    N = len(dm['u'])
+
+    priorG = np.asarray(priorG, dtype=float)
+
+    if priorG.ndim == 0:
+        priorG = np.full(N, priorG)
+
+    priorG = np.clip(priorG, floor, 1.0 - floor)
+
+    log_prior_odds_G = (
+        np.log(priorG) -
+        np.log1p(-priorG)
+    )
+
+    logBF = np.zeros(N)
+    logBF_band = {}
+
+    for b in bands:
+
+        fSb = np.interp(
+            dm[b],
+            dm_grid[b],
+            fS[b],
+            left=floor,
+            right=floor
+        )
+
+        fGb = np.interp(
+            dm[b],
+            dm_grid[b],
+            fG[b],
+            left=floor,
+            right=floor
+        )
+
+        fSb = np.maximum(fSb, floor)
+        fGb = np.maximum(fGb, floor)
+
+        logBF_b = np.log(fGb) - np.log(fSb)
+
+        logBF += logBF_b
+        logBF_band[b] = logBF_b
+
+    logOddsG = log_prior_odds_G + logBF
+
+    pG = np.empty(N)
+
+    positive = logOddsG >= 0
+
+    pG[positive] = 1.0 / (
+        1.0 + np.exp(-logOddsG[positive])
+    )
+
+    expL = np.exp(logOddsG[~positive])
+
+    pG[~positive] = (
+        expL / (1.0 + expL)
+    )
+
+    pS = 1.0 - pG
+
+    return pS, logBF, logBF_band
+\end{verbatim}
+
+\section{Magnitude Dependence}
+
+In the actual application, the fitted distributions are functions of both
+$dm$ and magnitude:
+
+\begin{equation}
+f_{S,b}(dm\mid m_b)
+\end{equation}
+
+and
+
+\begin{equation}
+f_{G,b}(dm\mid m_b).
+\end{equation}
+
+Thus, for object $i$,
+
+\begin{equation}
+\log BF_{b,i}
+=
+\log f_{G,b}(dm_{b,i}\mid m_{b,i})
+-
+\log f_{S,b}(dm_{b,i}\mid m_{b,i}).
+\end{equation}
+
+The final combination is
+
+\begin{equation}
+\log BF_i
+=
+\sum_b \log BF_{b,i}.
+\end{equation}
+
+\section{Conditional-Independence Caveat}
+
+The product of the six likelihood ratios assumes
+
+\begin{equation}
+P(dm_u,\ldots,dm_y\mid G)
+=
+\prod_b P(dm_b\mid G)
+\end{equation}
+
+and similarly for stars.
+
+Although the measurement noise in the six images may be approximately
+independent, intrinsic galaxy morphology can be correlated across
+wavelengths. Therefore, the conditional-independence assumption may not
+be exact.
+
+This should be tested empirically using the HST truth sample, which can be
+used for assessment without being part of the classifier itself.
+
+If the correlations are important, a joint or correlation-aware likelihood
+model may be preferable.
+
+\section{Summary}
+
+The clean formulation is
+
+\begin{equation}
+\boxed{
+P(S\mid\{dm_b\},\mathbf m)
+=
+\frac{
+P(S\mid\mathbf m)
+\prod_b f_{S,b}(dm_b\mid m_b)
+}{
+P(S\mid\mathbf m)
+\prod_b f_{S,b}(dm_b\mid m_b)
++
+P(G\mid\mathbf m)
+\prod_b f_{G,b}(dm_b\mid m_b)
+}
+}
+\end{equation}
+
+under the conditional-independence approximation.
+
+The key point is that $f_{S,b}$ and $f_{G,b}$ in this expression are
+**separately normalized conditional probability densities**. Their mixture
+weights contain the population fractions.
+
+If instead the fitted component functions include their mixture amplitudes,
+they must first be converted into conditional PDFs before using them in the
+likelihood-ratio combination.
+
+\end{document}

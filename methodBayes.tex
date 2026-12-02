@@ -1,0 +1,224 @@
+
+\section{Data and Methodology}
+
+We first describe data used in our analysis, followed by a brief review of the Bayesian star-galaxy
+separation method proposed in SIL2020. We conclude this Section with a description of detailed
+implementation steps and discuss the performance of Rubin's default method and Bayesian star-galaxy
+separation method in the next Section. 
+
+
+\subsection{Rubin Data Preview 2} 
+ 
+\subsection{The distributions of sources classified using HST labels}
+ 
+\subsection{The distributions of sources classified using \texttt{extendedness} parameter} 
+
+
+\subsection{Bayesian Star-Galaxy Separation Method}
+
+
+We first discuss how to compute the posterior probability that a source is unresolved, $p_S$,
+or equivalently that it is resolved, $p_G = 1 - p_S$, in a single band, and then extend this
+formalism to multi-band case, followed by a discussion of how to include color information, too.
+
+The method utilizes measurements of the morphological parameter 
+\(\Delta m = m_{\mathrm{PSF}} - m_{\mathrm{CModel}}\) and magnitude \(m_{\mathrm{CModel}}\), where
+\(m_{\mathrm{PSF}}\) and\(m_{\mathrm{CModel}}\) are PSF and CModel magnitudes. For simplicity,
+we don't explicitly denote bandpass before we discuss multi-band case. Justification for choosing
+$\Delta m$ from various similar morphological measurements are discussed in detail by SIL2020.
+
+We suppose that for each Rubin band $b \in \{u,g,r,i,z,y\}$,  $\Delta m$ distribution 
+can be modeled using two components:
+\begin{itemize}
+    \item an unresolved component associated primarily with stars, and
+    \item a resolved component associated primarily with galaxies.
+\end{itemize}
+We assume that this modeling is performed for a sufficiently small sky region so that
+$\Delta m$ distribution does not appreciably vary. In practice, Rubin tracts are natural
+regions to chose for modeling. Rubin tracts are fixed regions of sky used by the Rubin Observatory
+data system to organize the survey and its processing\footnote{A tract is a roughly $1.7^\circ \times
+1.7^\circ$ region of sky in the Rubin/LSST sky-tessellation scheme. The tracts are defined in a fixed
+projection and together tile the survey footprint.}.
+Typically, there are order of millions of sources per tract.
+
+$\Delta m$ distribution varies strongly with magnitude and we model it in narrow magnitude bins
+(see section~\ref{mixModel} below for more details). Givem a magnitude bin (which we don't
+explicitly index here for notational simplicity), $\Delta m$ distribution $n$ (counts of sources in
+$\Delta m$ bins) can be written as
+\begin{equation}
+\label{eq:ndm}
+              n(\Delta m \,|\, m) = N_{S}\, f_{S}(\Delta m) + N_{G} \, f_{G}(\Delta m),
+\end{equation}
+where $N_{S}+N_{G}=N$, the total number of sources in the given magnitude bin. Here $f_{S}(\Delta m)$
+and $f_{G}(\Delta m)$ are the conditional probability densities of $\Delta m$ for the two assumed populations,
+and their integrals over $\Delta m$ are unity. 
+
+For an observed value $\Delta m$, the single-band probability of being a star is 
+\begin{equation}
+           p_{S} = \frac{\pi_{S}f_{S}(\Delta m_b)}{\pi_{S}f_{S}(\Delta m) + \pi_{G}f_{G}(\Delta m)},
+\end{equation}
+where $\pi_{S}=N_S/N$ and $\pi_{G}=N_G/N$ ($\pi_{S} + \pi_{G}=1$). A similar equation is valid
+for  $p_{G}=1-p_{S}$.
+
+The corresponding posterior odds are
+\begin{equation}
+   \frac{p_{G}}{p_{S}}  = \frac{1-p_{S}}{p_{S}} = \frac{\pi_{G}}{\pi_{S}} \frac{f_{G}(\Delta  m)}{f_{S}(\Delta m)}.
+\end{equation}
+The first ratio, $\pi_{G}/\pi_{S}$ represents prior and the second term is the morphological Bayes factor
+\begin{equation}
+               BF = \frac{f_{G}(\Delta m)}  {f_{S}(\Delta m)},
+\end{equation}
+which will play a role when combing information from different bands. As $\Delta m$ increases,
+$BF$ increases from small values ($f_G$ can be finite at $\Delta m=0$ because some galaxies can
+be unresolved) to very large values (because $f_S$ vanishes for very large $\Delta m$ values). 
+
+Therefore, given a model from eq.~\ref{eq:ndm}, computation of $p_S$ and $p_G$  is straightforward.
+A fundamental difficulty to resolve is how to decompose an observed $n(\Delta m \,|\, m)$
+distribution into two components. An obvious answer is to use a training sample (such as the HST
+COSMOS sample discussed above) but unfortunately such samples to required Rubin/LSST depths
+are available only for a tiny fraction of the LSST footprint. 
+
+The key insight of this work is that the shape and features of an observed $n(\Delta m \,|\, m)$
+distribution are sufficiently constraining to obtain its robust two-component decomposition, as
+described next. 
+ 
+ 
+\subsection{Mixture Model for \(\Delta m\) vs. \(m_{\mathrm{CModel}}\) diagram \label{mixModel}} 
+
+At a fixed CModel magnitude, the distribution of \(\Delta m\) is modeled as a mixture
+of an unresolved (star) component and a resolved (galaxy) component. The unresolved
+component is described by single Gaussian (normal) distribution with mean \(\mu_U\), width \(\sigma_U\), and weight \(w_U\).
+The resolved component is a sum of \(K\) log-normal distributions with weight \(w_{R,k}\), location
+\(\mu_{R,k}\), scale \(\sigma_{R,k}\), and shape parameter \(\alpha_{R,k}\). The full
+mixture probability density function is
+\begin{equation}
+  p(\Delta m \,|\, m) = w_U \, \mathcal{N}(\Delta m | \, \mu_U,\, \sigma_U)
+    + \sum_{k=1}^{K} w_{R,k} \, \mathcal{L}(\Delta m | \, \mu_{R,k},\, \sigma_{R,k},\, \alpha_{R,k}),
+  \label{eq:mixture_pdf}
+\end{equation}
+where \(\mathcal{N}\) denotes the Gaussian and \(\mathcal{L}\) the log-normal distribution. 
+and the weights are constrained to sum to unity: \(w_U = 1 - \sum_k w_{R,k}\) (functions
+\(\mathcal{N}\) and \(\mathcal{L}\) are properly normalized probability density functions).
+Note the correspondence with eq.~\ref{eq:ndm}, in particular, $w_U$ corresponds to $\pi_S$, etc.
+
+
+The galaxy-to-star count ratio, which serves as prior, is equal to
+\begin{equation}
+              N_{GS} \equiv   {N_G \over N_S}  = {\sum_{k=1}^{K} w_{R,k}  \over  w_U}. 
+\end{equation}
+
+From the fitted model, the probability that a source is unresolved is computed as the ratio of
+the unresolved component to the total mixture density at the observed \((\Delta m,\,
+m_{\mathrm{CModel}})\):
+\begin{equation}
+  p_S = \frac{w_U \, \mathcal{N}(\Delta m | \, \mu_U,\, \sigma_U)}{p(\Delta m \,|\, m)}.
+  \label{eq:pS}
+\end{equation}
+
+
+The fitting is performed independently in bins of CModel magnitude. At bright magnitudes
+(\(m_{\mathrm{CModel}} < 22\)), where the resolved population is relatively simple, we use
+\(K = 2\) resolved components in bins of width 1--3~mag spanning
+\(15 < m_{\mathrm{CModel}} < 22\). At faint magnitudes (\(m_{\mathrm{CModel}} \geq 22\)),
+where the galaxy morphology distribution is more complex, we use \(K = 3\) resolved components
+in finer bins of width 0.5--1~mag spanning \(22 \leq m_{\mathrm{CModel}} < 27\). Within each
+magnitude bin, \(\Delta m\) values in the range \((-0.5, 1.5)\) are histogrammed into 300 bins
+and normalized to a probability density. The mixture model is fit to these histograms using
+bounded least-squares optimization with Poisson-like uncertainties
+\(\sigma_i = \sqrt{N_i + 1} \,/\, (N \, \delta)\), where \(N_i\) is the count in bin \(i\),
+\(N\) is the total number of sources in the magnitude slice, and \(\delta\) is the histogram
+bin width.
+
+This fitting procedure is carried out in three steps. In the first step, all mixture parameters
+are fit independently in each magnitude bin. This free fit works well at bright magnitudes,
+where unresolved and resolved sources are clearly separated in \(\Delta m\). However, at faint
+magnitudes (\(m_{\mathrm{CModel}} \gtrsim 24\)), photometric noise broadens the unresolved
+Gaussian until it becomes degenerate with the resolved components. The fitter can no longer
+reliably distinguish the two populations, causing the unresolved Gaussian to absorb flux from
+the galaxy distribution. This inflates the inferred star fraction at faint magnitudes.
+
+To prevent this degeneracy, we impose smooth constraints on the unresolved component.
+In the second step, the per-bin star parameters from step~1 are replaced with smooth
+functions of magnitude: \(\mu_U\) is fixed to a single value (the median across all bins,
+typically \(\approx 0\) in each band); \(\sigma_U(m)\) is fit with the photometric error model
+from \citet{2007AJ....134.2236S} (their eq.~5),
+\begin{equation}
+  \sigma_U(m) = \sqrt{\sigma_0^2 + a^2 \cdot 10^{\,b\,(m - 25)}},
+  \label{eq:sesar_sigma}
+\end{equation}
+where \(\sigma_0\), \(a\), and \(b\) are free parameters; and \(w_U(m)\) is modeled as a linear
+fit to \(\log_{10}(w_U)\) versus magnitude, using only bins brighter than
+\(m_{\mathrm{CModel}} = 24\) where the free fit is reliable. This smooth model is then
+extrapolated to fainter magnitude bins. In the third step, with the unresolved component
+(\(\mu_U\), \(\sigma_U\), \(w_U\)) fixed to the smooth curves from step~2, only the resolved
+skew-normal parameters are re-fit in each magnitude bin. The resolved weights are rescaled to
+sum to \((1 - w_U)\) so that the total mixture remains a proper probability density.
+The effectiveness of this constrained fitting procedure is demonstrated in
+Figure~\ref{fig:star_galaxy_ratio_v8v9}, which compares the galaxy-to-star count ratio
+\(\log_{10}(N_{\mathrm{gal}}/N_{\mathrm{star}})\) as a function of magnitude for models
+with and without the smooth constraints. The unconstrained model exhibits a spurious turnover
+at faint magnitudes, while the constrained model recovers the expected monotonically increasing
+ratio in agreement with the COSMOS2020 external truth labels.
+
+\begin{figure*} 
+  \centering
+  \includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{fig06_star_galaxy_ratio_vs_rmag_v8v9.png}
+   \caption{Galaxy-to-star count ratio \(\log_{10}(N_{\mathrm{gal}}/N_{\mathrm{star}})\) vs.\
+    r-band CModel magnitude. The unconstrained mixture model (V8, faded curves) exhibits a
+    spurious turnover at \(m \gtrsim 24\) due to the unresolved Gaussian absorbing galaxy flux.
+    The constrained model (V9, bold curves) recovers the expected monotonically increasing
+    ratio, in good agreement with the COSMOS2020 truth labels (green dashed). Dotted lines show
+    the Rubin \texttt{extendedness}-based classification for comparison.}
+  \label{fig:star_galaxy_ratio_v8v9}
+\end{figure*}
+
+The model parameters are looked up by the CModel magnitude bin in which each source falls.
+The quality of the fits is illustrated in Figure~\ref{fig:slice_fits}, which shows the
+mixture model overlaid on the observed \(\Delta m\) histograms in each magnitude bin, and in
+Figure~\ref{fig:model2d_residuals}, which shows the 2D data, model, and residual maps in the
+\(\Delta m\) vs.\ \(m_{\mathrm{CModel}}\) plane.
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figures/section2_bayesian_method/fig2_2_cosmos_r_slice_fits_v9fit.png}
+  \caption{Observed \(\Delta m\) histograms (black) and fitted mixture models (red) for the
+    r-band in each CModel magnitude bin. The unresolved Gaussian component is shown as a blue
+    dashed line and the resolved skew-normal components as orange dotted lines.}
+  \label{fig:slice_fits}
+\end{figure*}
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{figures/section2_bayesian_method/fig2_3_cosmos_ury_model2d_residuals_v9fit.png}
+  \caption{Two-dimensional comparison of the observed (left), modeled (center), and residual
+    (right) source density in the \(\Delta m\) vs.\ \(m_{\mathrm{CModel}}\) plane. The small
+    residuals demonstrate that the constrained mixture model provides an adequate description of
+    the data across the full magnitude range.}
+  \label{fig:model2d_residuals}
+\end{figure*}
+
+
+WE NEED TO QUANTIFY PERFORMANCE HERE, and COMPARE IT TO r-extendedness here...
+
+
+
+\subsection{Multi-band Case} 
+
+Here we discuss how to combine information from different bands. Mention that prior
+should be modeled in 6-D space but we take ansatz and adopt fiducial band... 
+
+
+% the normalization parameters from the best-fit mixture can be used
+% to set priors for the star-to-galaxy number ratio. We also compare to the HST curve, as well
+% as to TRILEGAL-based curve. 
+
+
+
+% Bayes factor: BF(dm) = fG(dm) / fS(dm) 
+% pS = fS(dm) / [fS(dm) + fG(dm)]
+
+% pS = 1 / (1 + priorNGS * BF) 
+
+% so 1/pS = 1 + prior * BF = 1 + prior * fG / fS
+%    and   pS = 1 / (1 + prior NGS * fG / fS) 
+

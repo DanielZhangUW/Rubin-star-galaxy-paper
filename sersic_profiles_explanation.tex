@@ -1,0 +1,110 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+
+\title{S\'ersic Profiles in Astronomy}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+S\'ersic profiles are mathematical functions used in astronomy to describe
+how the surface brightness of a galaxy varies with distance from its
+center. They are widely used in studies of galaxy morphology because they
+provide a flexible description of both centrally concentrated galaxies
+and systems with flatter light distributions.
+
+\section{The S\'ersic profile}
+The standard S\'ersic surface-brightness profile is
+\begin{equation}
+\boxed{
+I(R)=I_e\exp\left\{
+-b_n\left[
+\left(\frac{R}{R_e}\right)^{1/n}-1
+\right]\right\}.
+}
+\end{equation}
+Here $I(R)$ is the surface brightness at projected radius $R$; $I_e$ is
+the surface brightness at the effective radius; $R_e$ is the effective
+radius enclosing half of the total light; $n$ is the S\'ersic index; and
+$b_n$ is a normalization constant chosen so that $R_e$ encloses half of
+the total flux.
+
+A useful approximation for $b_n$ is
+\begin{equation}
+b_n \simeq 2n-\frac{1}{3}+\frac{4}{405n}+\cdots.
+\end{equation}
+The S\'ersic index $n$ controls the concentration and shape of the profile.
+
+\section{Interpretation of the S\'ersic index}
+\subsection{$n=1$: Exponential profile}
+An exponential profile is often used to describe galaxy disks:
+\begin{equation}
+I(R)\propto e^{-R/h},
+\end{equation}
+where $h$ is the disk scale length. This corresponds to $n=1$.
+
+\subsection{$n=4$: de Vaucouleurs profile}
+The de Vaucouleurs profile is the special case $n=4$. It has a strongly
+concentrated central light distribution and extended outer wings. It has
+historically been used to describe elliptical galaxies and classical bulges.
+
+\subsection{$n<1$: Less concentrated profiles}
+Values below unity describe profiles that are generally less centrally
+concentrated. Such values are often encountered in dwarf galaxies and
+some low-surface-brightness systems.
+
+In general, larger values of $n$ correspond to more centrally concentrated
+profiles with more extended outer wings.
+
+\section{Circular and elliptical S\'ersic profiles}
+Real galaxies are rarely perfectly circular. An elliptical S\'ersic
+profile can be described using the elliptical radius
+\begin{equation}
+R_{\rm ell} =
+\sqrt{x'^2+\frac{y'^2}{q^2}},
+\end{equation}
+where $q=b/a$ is the minor-to-major axis ratio, and $x'$ and $y'$ are
+coordinates aligned with the galaxy's principal axes.
+
+The S\'ersic profile is evaluated at $R_{\rm ell}$ rather than at the
+ordinary circular radius. A typical elliptical model includes parameters
+describing the effective radius $R_e$, S\'ersic index $n$, axis ratio $q$,
+position angle, central position, and intensity normalization.
+
+\section{Relevance to Rubin Observatory and DP2}
+In the context of Rubin Data Preview 2 (DP2), S\'ersic profiles are
+relevant because they provide a model for the spatial light distribution
+of a source.
+
+A pipeline can compare measured point-spread-function (PSF) flux with
+the flux from an extended-source model. A S\'ersic model can accommodate
+different galaxy sizes and concentrations.
+
+This is relevant to the \texttt{griz\_model\_extendedness} calculation:
+the classifier uses a model-based flux comparison and a size measurement.
+The S\'ersic profile itself is not the extendedness statistic; it is part
+of the underlying source-modeling framework.
+
+A single S\'ersic profile is not necessarily a perfect description of a
+real galaxy. Spiral arms, bars, multiple structural components, and
+irregular morphology can all produce departures from a single-S\'ersic
+model.
+
+\section{Reference}
+A useful reference is:
+
+\begin{quote}
+Graham, A. W., \& Driver, S. P. (2005),
+\emph{A Concise Reference to (Projected) S\'ersic $R^{1/n}$ Quantities}.
+\end{quote}
+
+The paper provides a detailed treatment of the profile, its integrated
+luminosity, effective radius, concentration, and related quantities.
+
+\end{document}

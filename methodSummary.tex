@@ -1,0 +1,47 @@
+\providecommand{\FloatBarrier}{\clearpage}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+
+
+
+\vskip 2in
+
+\section{Methodology Summary}
+
+ \vskip 2in
+
+At a fixed CModel magnitude, $m$, observed distribution of $\Delta m$, $n(\Delta m \mid m)$ is 
+is modeled as a properly normalized mixture of an unresolved (star) component, $f_S(\Delta m)$,
+and resolved (galaxy) component, $f_G(\Delta m)$,
+\begin{equation}
+           n(\Delta m \mid m) = N_S \, f_S(\Delta m) + N_G \, f_G(\Delta m),
+\end{equation}
+where $N_S$ and $N_G$ are the (unknown) numbers of stars and galaxies in the sample, respectively.
+The sample size, $N = N_S + N_G$, is of course known. The integrals of mixture components
+$f_S(\Delta m)$ and $f_G(\Delta m)$ are proper probability distributions and normalized to unity.
+In practice, we select a sufficiently narrow magnitude bin and assume that these distributions do
+not vary within the bin. Instead of working with observed numbers of objects, we normalize the
+observed $n(\Delta m \mid m)$ distribution by the sample size and model 
+\begin{equation}
+              p(\Delta m \mid m) = w_S \, f_S(\Delta m) + w_G \, f_G(\Delta m),
+\end{equation}
+where model parameters $w_S$ and $w_G$ are implied fractions of stars and galaxies in the sample,
+respectively. This modeling thus constrains the galaxy-to-star count ratio, $R_{GS} = N_G / N_S =
+w_G / w_S$, which is used as a prior when computing posterior probability that an objects is (un)resolved.
+
+The unresolved component is modeled as a single Gaussian with mean $\mu_S$, width $\sigma_S$,
+$\mathcal{N}(\Delta m | \mu_S,  \sigma_S)$. The resolved component is modeled as a sum of $K$
+log-normal distributions, $\mathcal{G}(\Delta m | \mu_G,  \sigma_G)$,
+\begin{equation}
+  p(\Delta m \mid m) = w_S \, \mathcal{N}(\Delta m | \mu_S, \sigma_S) +
+               w_G \,  \sum_{k=1}^{K}  a_k \, \mathcal{G}(\Delta m | \mu^k_G,  \sigma^k_G),
+\end{equation}
+where the weight coefficients $a_k$ sum to 1. The number of free model parameters is thus
+$5 + 3(K-1).$
+
+ 

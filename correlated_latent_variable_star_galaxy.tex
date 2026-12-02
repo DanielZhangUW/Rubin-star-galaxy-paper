@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,bm,geometry,booktabs,hyperref}
+\geometry{margin=1in}
+\title{Correlated / Latent-Variable Combination of Multi-Band Star--Galaxy Morphological Probabilities}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Motivation}
+For each Rubin band $b\in\{u,g,r,i,z,y\}$, suppose we have fitted
+class-conditional distributions
+\[
+f_{S,b}(dm_b),\qquad f_{G,b}(dm_b)
+\]
+for stars and galaxies.  A simple combination would assume
+\[
+P(\bm{dm}\mid C)=\prod_b f_{C,b}(dm_b),
+\]
+but this assumes conditional independence of the six morphological
+measurements.  Since the six measurements describe the same physical object,
+intrinsic morphology can correlate them.  Multiple unresolved measurements
+may therefore be redundant rather than independent evidence for a star.
+
+\section{Latent-variable formulation}
+Let
+\[
+\bm{dm}=(dm_u,dm_g,dm_r,dm_i,dm_z,dm_y).
+\]
+A physical model can introduce a latent morphology variable $R$:
+\[
+P(\bm{dm}\mid G)=
+\int P(R\mid G,\bm m)
+\prod_b P(dm_b\mid R,G,m_b)\,dR,
+\]
+and similarly for stars.  Here $R$ represents an underlying morphological
+quantity such as intrinsic angular extent.
+
+\section{Gaussian-copula implementation}
+A practical model that retains the existing one-dimensional PDFs is a
+Gaussian copula.  For class $C$ and band $b$, define
+\[
+F_{C,b}(dm)=\int_{-\infty}^{dm}f_{C,b}(t)\,dt,
+\]
+\[
+u_{C,b}=F_{C,b}(dm_b),
+\qquad
+z_{C,b}=\Phi^{-1}(u_{C,b}),
+\]
+where $\Phi^{-1}$ is the inverse standard-normal CDF.
+
+By construction, each marginal $z_{C,b}$ is standard normal.  Instead of
+assuming independence, let
+\[
+\bm z_C\sim N(\bm0,\mathbf R_C),
+\]
+where $\mathbf R_C$ is a $6\times6$ class-specific correlation matrix.
+
+The joint density is
+\[
+P(\bm{dm}\mid C)
+=
+c_C(\bm u_C)\prod_b f_{C,b}(dm_b),
+\]
+with
+\[
+c_C(\bm u_C)
+=
+|\mathbf R_C|^{-1/2}
+\exp\left[
+-\frac12\bm z_C^T
+(\mathbf R_C^{-1}-\mathbf I)
+\bm z_C
+\right].
+\]
+Thus
+\[
+\boxed{
+P(\bm{dm}\mid C)
+=
+|\mathbf R_C|^{-1/2}
+\exp\left[
+-\frac12\bm z_C^T
+(\mathbf R_C^{-1}-\mathbf I)\bm z_C
+\right]
+\prod_b f_{C,b}(dm_b).
+}
+\]
+When $\mathbf R_C=\mathbf I$, this reduces to the independent-band model.
+
+\section{Final star probability}
+With population priors $\pi_S$ and $\pi_G$,
+\[
+P(S\mid\bm{dm})=
+\frac{\pi_S P(\bm{dm}\mid S)}
+{\pi_S P(\bm{dm}\mid S)+\pi_G P(\bm{dm}\mid G)}.
+\]
+Equivalently,
+\[
+\log O_G=
+\log\frac{\pi_G}{\pi_S}
++\log P(\bm{dm}\mid G)-\log P(\bm{dm}\mid S),
+\]
+and
+\[
+\boxed{P_S=\frac{1}{1+\exp(\log O_G)}}.
+\]
+
+\section{Why this addresses the multi-band problem}
+For an object with five nearly unresolved bands and one clearly resolved
+band, the independent model treats the five unresolved measurements as five
+independent pieces of evidence.  A correlated model can recognize that these
+measurements may be largely redundant manifestations of the same underlying
+morphology.  The strongly resolved band can therefore have much greater
+effective influence.
+
+The goal is not to make $p_S=0.1$ and $p_S=0.9$ intrinsically asymmetric.
+Rather, it is to avoid treating the six posterior probabilities as
+independent measurements of the same binary quantity.
+
+\section{Estimating the correlation matrices}
+HST labels need not be part of the production classifier.  The existing
+one-dimensional mixture fits can be held fixed while the large Rubin
+multi-band sample is used to estimate $\mathbf R_S$ and $\mathbf R_G$ from
+\[
+\mathcal L=
+\prod_i\left[
+\pi_S P(\bm{dm}_i\mid S)
++\pi_G P(\bm{dm}_i\mid G)
+\right].
+\]
+Equivalently,
+\[
+\log\mathcal L=
+\sum_i\log\left[
+\pi_S L_{S,i}+\pi_G L_{G,i}
+\right].
+\]
+This is an unsupervised mixture fit; HST can then be reserved for external
+assessment and calibration.
+
+\section{EM interpretation}
+Let
+\[
+w_i=P(G\mid\bm{dm}_i).
+\]
+An EM-like procedure can use $w_i$ as soft galaxy membership weights and
+$1-w_i$ as soft star membership weights when estimating the correlations in
+the transformed $z$ coordinates.  For example,
+\[
+R_{G,jk}\approx
+\frac{\sum_iw_i z_{G,ij}z_{G,ik}}
+{\sqrt{\left(\sum_iw_i z_{G,ij}^2\right)
+\left(\sum_iw_i z_{G,ik}^2\right)}},
+\]
+and similarly for stars.  In practice, the correlation matrices must be
+constrained to remain positive definite.
+
+\section{Python implementation}
+A practical implementation of the Gaussian-copula log-density is:
+
+\begin{verbatim}
+import numpy as np
+from scipy.special import ndtri
+
+def copula_logpdf(dm, dm_grid, f, R, floor=1e-10):
+    N, nbands = dm.shape
+    z = np.zeros_like(dm)
+    log_marginal = np.zeros(N)
+
+    for b in range(nbands):
+        grid = dm_grid[b]
+        pdf = np.maximum(f[b], floor)
+
+        dx = np.diff(grid)
+        cdf = np.zeros(len(grid))
+        cdf[1:] = np.cumsum(
+            0.5 * (pdf[:-1] + pdf[1:]) * dx
+        )
+        cdf /= cdf[-1]
+        cdf = np.clip(cdf, floor, 1.0 - floor)
+
+        u = np.interp(dm[:, b], grid, cdf,
+                      left=floor, right=1.0-floor)
+        z[:, b] = ndtri(u)
+
+        fb = np.interp(dm[:, b], grid, pdf,
+                       left=floor, right=floor)
+        log_marginal += np.log(np.maximum(fb, floor))
+
+    Rinv = np.linalg.inv(R)
+    sign, logdet = np.linalg.slogdet(R)
+    if sign <= 0:
+        raise ValueError("Correlation matrix must be positive definite.")
+
+    A = Rinv - np.eye(nbands)
+    log_copula = (
+        -0.5 * logdet
+        -0.5 * np.einsum('ni,ij,nj->n', z, A, z)
+    )
+    return log_marginal + log_copula
+\end{verbatim}
+
+The final classifier is
+
+\begin{verbatim}
+def combined_pS(dm, dm_grid, fS, fG, RS, RG,
+                priorG=10.0/11.0):
+
+    logLS = copula_logpdf(dm, dm_grid, fS, RS)
+    logLG = copula_logpdf(dm, dm_grid, fG, RG)
+
+    priorG = np.asarray(priorG)
+    log_prior_odds = np.log(priorG) - np.log1p(-priorG)
+
+    log_odds_G = log_prior_odds + logLG - logLS
+
+    pS = np.empty(len(dm))
+    positive = log_odds_G >= 0
+
+    pS[positive] = 1.0 / (1.0 + np.exp(log_odds_G[positive]))
+
+    x = np.exp(log_odds_G[~positive])
+    pS[~positive] = 1.0 - x / (1.0 + x)
+
+    return pS
+\end{verbatim}
+
+\section{Identifiability}
+The six marginal distributions do not uniquely determine the six-dimensional
+joint distributions.  Additional information about cross-band dependence
+is therefore required.  The proposed workflow is
+\[
+\boxed{
+\text{one-band mixture fits}
+\rightarrow
+\text{fixed marginal PDFs}
+\rightarrow
+\text{Rubin six-band data}
+\rightarrow
+\text{fit correlations}
+\rightarrow
+\text{joint classifier}
+}
+\]
+with HST used only for validation:
+\[
+\boxed{\text{HST}\rightarrow\text{validation/calibration}.}
+\]
+
+\section{Physical latent-variable alternative}
+A more physical model would explicitly use
+\[
+R\sim P(R\mid G,m,\mathrm{SED})
+\]
+followed by
+\[
+dm_b\sim P(dm_b\mid R,m_b,\mathrm{SED}_b).
+\]
+This allows one strongly resolved band to constrain the same latent morphology
+that governs the other bands.  The Gaussian-copula model is a practical first
+implementation because it preserves the existing one-dimensional mixture
+fits while introducing cross-band correlations without requiring HST labels.
+
+\section{Conclusion}
+The desired behavior is not best obtained by inventing a nonlinear average of
+the six $p_S$ values.  Instead, the problem should be formulated through the
+joint six-band likelihoods $P(\bm{dm}\mid S)$ and $P(\bm{dm}\mid G)$.
+The existing one-dimensional $f_S$ and $f_G$ distributions can be retained
+as exact marginals, while cross-band dependence can be represented by a
+latent-variable model or a Gaussian copula.  The independent-band model is
+recovered when both correlation matrices are identity matrices.
+
+\end{document}
