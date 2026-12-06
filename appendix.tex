@@ -1,5 +1,7 @@
 \clearpage
 \appendix{}
+\renewcommand{\theequation}{A\arabic{equation}}
+\renewcommand{\theHequation}{appendix.A\arabic{equation}}
 
 Here we describe in more detail the steps to model the distribution of sources in the two-dimensional space defined by
 \(\Delta m = m_{\mathrm{PSF}} - m_{\mathrm{Sersic}}\) and magnitude \(m_{\mathrm{Sersic}}\), such as
@@ -49,7 +51,7 @@ at the cost of increased model complexity.
 In case of both $U$ and $R$, we choose a linear combination of two functions. For unresolved
 component
 \begin{equation}
-                        U(z)=(1-f)U_1(z) + fU_2(x),\qquad z=(x-\mu_c)/\sigma_c,
+                        U(z)=(1-f)U_1(z) + fU_2(z),\qquad z=(x-\mu_c)/\sigma_c,
  \label{eq:mixpdf2}
 \end{equation}
 where the weight $f$ is the fraction of stars assigned to the shifted log-normal component $U_2$.

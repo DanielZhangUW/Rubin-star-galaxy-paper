@@ -32,10 +32,10 @@ $n$ is the S\'ersic index. The S\'{e}rsic index controls the concentration and s
 An exponential profile with $n=1$ is often used to describe galaxy disks. A profile with $n=4$, known
 as de Vaucouleurs profile, is often used to describe elliptical galaxies and classical bulges.
 
-The main difference between  CModel vs. S\'{e}rsic fluxes is that the latter are based
+The main difference between CModel and S\'{e}rsic fluxes is that the latter are based
 on best-fit profile where $n$ is a free model parameter, while CModel fluxes are based
 on a linear combination of two best-fit S\'{e}rsic profiles where $n$ is fixed to 1 and 4 (``C''
-stands for composite\footnote{For more details, see https://www.sdss3.org/dr8/algorithms/magnitudes.php}), 
+stands for composite\footnote{For more details, see https://www.sdss3.org/dr8/algorithms/magnitudes.php}). 
 The code takes the best fit exponential and de Vaucouleurs profile fits in a given band and asks for
 the linear combination of the two that best fits the image. The weighting coefficient (clipped between zero
 and one) is defined as de Vaucouleurs term, fracDeV, defining the CModel composite flux as 
@@ -423,8 +423,8 @@ shows good agreement of predicted sample completeness and contamination with the
 \subsection{Using $D$ Metric-based Classification with Target Completeness or Contamination} 
 \label{sec:userCC} 
 
-Given a two-component mixture model for a $D$ distribution, we can't only predict class completeness
-and contamination but can choose one of them to be, for example, independent of magnitude. 
+Given a two-component mixture model for a $D$ distribution, we can not only predict class completeness
+and contamination but also choose one of them to be, for example, independent of magnitude. 
 We focus on stellar class and $D_{griz}$ because it gives the best performance.
 
 Figure~\ref{fig:fixed-target-completeness} shows variation of sample completeness and contamination
@@ -432,7 +432,7 @@ measured using HST labels when model-based thresholds are selected to correspond
 levels of 20\%, 50\% and 90\%, and contamination level of 20\%. The agreement is remarkable. The
 values of $D_{griz}$ as functions of magnitude required to achieve these target performance levels
 are shown in Figure~\ref{fig:fixed-target-Dvalues}. The values required for specified completeness
-levels are expected to vary little over the sky. On the other hands, given that we analyzed the
+levels are expected to vary little over the sky. On the other hand, given that we analyzed the
 high-latitude COSMOS field, the implied contamination levels are an upper limit (closer to the
 Galactic plane the stellar counts will go up and thus the stellar sample contamination will go down). 
 
@@ -461,7 +461,7 @@ Galactic plane the stellar counts will go up and thus the stellar sample contami
 Rubin (\citealt{2026arXiv261022613O}) introduced a novel star-galaxy separation metric
 named \texttt{griz\_model\_extendedness}. The score is clipped to the interval [0, 1] but
 it is not a calibrated probability that an object is a star or galaxy and should be 
-interpreted as a morphology ranking statistic. Given a subsets of bands, the algorithm
+interpreted as a morphology ranking statistic. Given a subset of bands, the algorithm
 first separately adds PSF and S\'{e}rsic fluxes and then utilizes these total fluxes to define
 a difference between PSF and S\'{e}rsic magnitudes, as used here. In addition,
 the algorithm applies an empirical calibration and an uncertainty correction, and then
