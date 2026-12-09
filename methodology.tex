@@ -32,10 +32,10 @@ $n$ is the S\'ersic index. The S\'{e}rsic index controls the concentration and s
 An exponential profile with $n=1$ is often used to describe galaxy disks. A profile with $n=4$, known
 as de Vaucouleurs profile, is often used to describe elliptical galaxies and classical bulges.
 
-The main difference between  CModel vs. S\'{e}rsic fluxes is that the latter are based
+The main difference between CModel and S\'{e}rsic fluxes is that the latter are based
 on best-fit profile where $n$ is a free model parameter, while CModel fluxes are based
 on a linear combination of two best-fit S\'{e}rsic profiles where $n$ is fixed to 1 and 4 (``C''
-stands for composite\footnote{For more details, see https://www.sdss3.org/dr8/algorithms/magnitudes.php}), 
+stands for composite\footnote{For more details, see https://www.sdss3.org/dr8/algorithms/magnitudes.php}). 
 The code takes the best fit exponential and de Vaucouleurs profile fits in a given band and asks for
 the linear combination of the two that best fits the image. The weighting coefficient (clipped between zero
 and one) is defined as de Vaucouleurs term, fracDeV, defining the CModel composite flux as 
@@ -111,7 +111,7 @@ degrees, corresponding to Rubin tracts\footnote{In the Rubin Science Pipelines, 
 are the two levels of spatial subdivision used for coadded images and object catalogs. They are
 designed to make processing and storage scalable while preserving continuity across the sky.
 A tract is a relatively large region of the sky, approximately 1.75$^\circ$ $\times$ 1.75$^\circ$ (the exact
-size depends on the sky map projection). that is processed as a unit. Tracts overlap slightly with
+size depends on the sky map projection) that is processed as a unit. Tracts overlap slightly with
 neighboring tracts to avoid edge effects. Each tract is subdivided into a regular grid of patches,
 with each tract in DP2 containing 81 patches. The patch size is about 12 arcmin $\times$ 12 arcmin
 (approximately, one CCD).}  is sufficiently small for this purpose (and consistent with our choice of
@@ -200,7 +200,7 @@ calibration of S\'{e}rsic magnitudes relative to PSF magnitudes.
   observed counts, while dashed blue, dotted orange, and dot-dashed green curves show the
   unresolved and resolved components and their sum, respectively. The bottom row compares the two
   best-fit model components (dashed and dotted smooth lines) to observed distributions for two
-  subsets of source classified using HST labels, in the $24\le r \le 24.5$ and $24.5\le r \le 25$
+  subsets of sources classified using HST labels, in the $24\le r \le 24.5$ and $24.5\le r \le 25$
   magnitude bins. Note the excellent agreement between observed and modeled distributions.}
 \label{fig:singleband-component-comparison}
 \end{figure*}
@@ -262,7 +262,7 @@ where the Bayes factor (the likelihood ratio for the galaxy and star hypotheses)
 With $N_{GS} \sim 30$ (see Figure~\ref{fig:star_galaxy_ratio}), it is sufficient to have $BF \sim 0.033$
 for $p_S$ to drop below 0.5 (because the sample is highly imbalanced).  This decomposition in terms of prior
 and Bayes factor is important later when combining multiple sources of classification information
-(with the overall Bayes factor equal to the product of individual Bayes factors). 
+(with the overall Bayes factor equal to the product of individual Bayes factors if the measurements are conditionally independent). 
  
  
 \subsection{The Classification Performance of the Single-band \(\Delta m\) Mixture Model}
@@ -349,11 +349,11 @@ be described as a multivariate nearly-Gaussian distribution with diagonal covari
 size for the overwhelmingly large fraction of stars is essentially zero in Rubin data), we define a standardized
 variable in each band
 \begin{equation} 
-                             D_i = \frac{\dm_i-\mu_{U,i}(m_i)}{\sigma_{U,i}(m_i)},
+                             D_i = \frac{\dm_i-\mu_{c,i}(m_i)}{\sigma_{U,i}(m_i)},
 \end{equation}
 where \(m_i\) is the S\'{e}rsic magnitude in band \(i\),
-\(\mu_{U,i}(m_i)\) is the location parameter for the unresolved distribution 
-and \(\sigma_{U,i}(m_i)\) is its characteristic width (for exact definitions see Appendix~\ref{app:v12-fitting}).
+\(\mu_{c,i}(m_i)\) is the location parameter for the unresolved distribution 
+and \(\sigma_{U,i}(m_i)\) is its characteristic width (see the \hyperref[app:four-band-distance]{four-band distance subsection of the Appendix} for exact definitions).
 The utilized bands may be all of
 $ugrizy$ or any subset of $N$ usable (depending on data depth and spectral energy distribution of
 objects of interest) bands, $B$. We then define a radial metric
@@ -423,8 +423,8 @@ shows good agreement of predicted sample completeness and contamination with the
 \subsection{Using $D$ Metric-based Classification with Target Completeness or Contamination} 
 \label{sec:userCC} 
 
-Given a two-component mixture model for a $D$ distribution, we can't only predict class completeness
-and contamination but can choose one of them to be, for example, independent of magnitude. 
+Given a two-component mixture model for a $D$ distribution, we can not only predict class completeness
+and contamination but also choose one of them to be, for example, independent of magnitude. 
 We focus on stellar class and $D_{griz}$ because it gives the best performance.
 
 Figure~\ref{fig:fixed-target-completeness} shows variation of sample completeness and contamination
@@ -432,7 +432,7 @@ measured using HST labels when model-based thresholds are selected to correspond
 levels of 20\%, 50\% and 90\%, and contamination level of 20\%. The agreement is remarkable. The
 values of $D_{griz}$ as functions of magnitude required to achieve these target performance levels
 are shown in Figure~\ref{fig:fixed-target-Dvalues}. The values required for specified completeness
-levels are expected to vary little over the sky. On the other hands, given that we analyzed the
+levels are expected to vary little over the sky. On the other hand, given that we analyzed the
 high-latitude COSMOS field, the implied contamination levels are an upper limit (closer to the
 Galactic plane the stellar counts will go up and thus the stellar sample contamination will go down). 
 
@@ -461,7 +461,7 @@ Galactic plane the stellar counts will go up and thus the stellar sample contami
 Rubin (\citealt{2026arXiv261022613O}) introduced a novel star-galaxy separation metric
 named \texttt{griz\_model\_extendedness}. The score is clipped to the interval [0, 1] but
 it is not a calibrated probability that an object is a star or galaxy and should be 
-interpreted as a morphology ranking statistic. Given a subsets of bands, the algorithm
+interpreted as a morphology ranking statistic. Given a subset of bands, the algorithm
 first separately adds PSF and S\'{e}rsic fluxes and then utilizes these total fluxes to define
 a difference between PSF and S\'{e}rsic magnitudes, as used here. In addition,
 the algorithm applies an empirical calibration and an uncertainty correction, and then

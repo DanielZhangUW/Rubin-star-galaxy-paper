@@ -1,5 +1,7 @@
 \clearpage
 \appendix{}
+\renewcommand{\theequation}{A\arabic{equation}}
+\renewcommand{\theHequation}{appendix.A\arabic{equation}}
 
 Here we describe in more detail the steps to model the distribution of sources in the two-dimensional space defined by
 \(\Delta m = m_{\mathrm{PSF}} - m_{\mathrm{Sersic}}\) and magnitude \(m_{\mathrm{Sersic}}\), such as
@@ -49,7 +51,7 @@ at the cost of increased model complexity.
 In case of both $U$ and $R$, we choose a linear combination of two functions. For unresolved
 component
 \begin{equation}
-                        U(z)=(1-f)U_1(z) + fU_2(x),\qquad z=(x-\mu_c)/\sigma_c,
+                        U(z)=(1-f)U_1(z) + fU_2(z),\qquad z=(x-\mu_c)/\sigma_c,
  \label{eq:mixpdf2}
 \end{equation}
 where the weight $f$ is the fraction of stars assigned to the shifted log-normal component $U_2$.
@@ -129,7 +131,7 @@ compares the three best-fit curves with independent estimates in each magnitude 
 
 
 \vskip 0.2in
-\leftline{\emph{The four-band $D_{griz}$ distance}}
+\phantomsection\label{app:four-band-distance}\leftline{\emph{The four-band $D_{griz}$ distance}}
 The four-band $D_{griz}$ distance metric is defined as
 \[
  D_{\rm griz}^2=\sum_{j=g,r,i,z} \left[\frac{\Delta m_j-\mu_{c,j}(m_j)}{\sigma_{U,j}(m_j)}\right]^2 .
@@ -137,13 +139,13 @@ The four-band $D_{griz}$ distance metric is defined as
 The location parameter $\mu_{c,j}$ is the same $\mu_c$ parameter introduced in eq.~\ref{eq:mixpdf2}. 
 Instead of directly adopting the best-fit scale parameter $\sigma_c$ for $\sigma_{U,j}$, we use
 a more robust version insensitive to the $x>0$ tail behavior. In each bin, we first find the peak of the
-weighted $x$ distribution and then move left from the peak until the interval contains 34.1\% of the
-cumulative weight. Doubling this offset gives a robust estimate of the standard deviation in each
+weighted $x$ distribution and then move left from the peak until the interval contains 68.27\% of the
+total weight on the left side of the peak. This offset gives a robust estimate of the stellar width in each
 bin, whose magnitude variation is then modeled analogously to $\sigma_c(m)$ above.
 
 The rest of the fitting proceeds analogously to fitting $x$ distributions. 
 Using HST-labeled subsamples, we first build stellar and galaxy profiles for $D_{\rm griz}$
-and the fit the location and scale parameters, and mixture weight.
+and then fit the location and scale parameters, and mixture weight.
 
 
 \begin{figure}[!htbp]
